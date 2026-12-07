@@ -8,7 +8,8 @@ A premium, editorial product discovery and affiliate platform. Visitors browse c
 
 ## Status
 
-Phase 1 (Project Foundation) complete, awaiting approval. See [docs/phases/phase-1-foundation.md](docs/phases/phase-1-foundation.md).
+- Phase 1 (Project Foundation): complete, see [report](docs/phases/phase-1-foundation.md)
+- Phase 2 (Database & Backend Foundation): complete, awaiting approval, see [report](docs/phases/phase-2-database-backend.md)
 
 ## Quick Start
 
@@ -23,8 +24,8 @@ docker compose run --rm backend php artisan key:generate
 # 2. Start everything
 docker compose up -d --build            # or: make up
 
-# 3. Prepare the database
-docker compose exec backend php artisan migrate
+# 3. Prepare the database (seeds sample data locally and prints a one-time admin password)
+docker compose exec backend php artisan migrate --seed
 ```
 
 | Service | URL |
@@ -33,6 +34,8 @@ docker compose exec backend php artisan migrate
 | API | http://localhost:8000/api/v1 |
 | API health | http://localhost:8000/api/v1/health |
 | PostgreSQL | localhost:5432 (credentials from `.env`) |
+
+The first `docker compose up` installs PHP dependencies into a Docker volume, so the API takes a minute to respond the first time.
 
 The homepage shows a live status panel confirming the frontend reaches Laravel and Laravel reaches PostgreSQL.
 
@@ -63,8 +66,10 @@ docs/       Brief, architecture, API, design system, ADRs, phase reports
 |---|---|
 | [docs/00-project-brief.md](docs/00-project-brief.md) | Full requirements and phase plan |
 | [docs/01-architecture.md](docs/01-architecture.md) | Architecture and folder structure |
+| [docs/02-database-design.md](docs/02-database-design.md) | Database schema and constraints |
 | [docs/03-api-reference.md](docs/03-api-reference.md) | API conventions and endpoints |
 | [docs/04-design-system.md](docs/04-design-system.md) | Colors, typography, icons |
+| [docs/07-deployment.md](docs/07-deployment.md) | Production database (Neon) and deployment |
 | [docs/decisions/](docs/decisions/) | Architecture decision records |
 | [docs/phases/](docs/phases/) | Per-phase reports |
 
