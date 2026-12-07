@@ -54,7 +54,7 @@ docker compose exec -T -e APP_ENV=production -e DB_URL="<DB_URL_UNPOOLED>" backe
 
 ### Current state (2026-12-07)
 
-All 19 migrations applied over the session pooler (region `ap-northeast-1`, Tokyo): 25 tables, all with RLS enabled. `SiteSettingsSeeder` run (6 settings). No users, products or articles yet. The first admin user is created in Phase 3.
+All 20 migrations applied over the session pooler (region `ap-northeast-1`, Tokyo): 25 tables, all with RLS enabled. `SiteSettingsSeeder` run (6 settings). No users, products or articles yet. The first admin user is created in Phase 3.
 
 Lockdown verified: `anon` and `authenticated` hold no privileges on any `public` table or sequence, and the `postgres` role's default privileges grant them nothing. The remaining default privileges that mention them belong to `supabase_admin` and apply only to objects the platform itself creates.
 
@@ -63,7 +63,7 @@ Lockdown verified: `anon` and `authenticated` hold no privileges on any `public`
 | Advisor | Level | Finding | Status |
 |---|---|---|---|
 | Security | INFO | RLS enabled with no policies, 25 tables | **Intended.** Deny-all for the API roles; Laravel connects as the table owner, which bypasses RLS. |
-| Security | WARN | `public.rls_auto_enable()` is `SECURITY DEFINER` and executable by `anon` / `authenticated` | **Open.** Not ORLUNE code: Supabase created it for its "auto-enable RLS" event trigger (`ensure_rls`). It only works as a trigger, but `PUBLIC` holds `EXECUTE`. Fix: revoke `EXECUTE` from `PUBLIC`, `anon`, `authenticated` in a new migration. |
+| Security | WARN | `public.rls_auto_enable()` is `SECURITY DEFINER` and executable by `anon` / `authenticated` | **Fixed** by migration `2026_12_07_112309_revoke_public_execute_on_supabase_functions` (tested in `SupabaseFunctionLockdownTest`). Not ORLUNE code: Supabase created it for its "auto-enable RLS" event trigger (`ensure_rls`). `PUBLIC` held `EXECUTE`, which `anon` / `authenticated` inherit. The migration revokes it, and functions the `postgres` role creates from now on are no longer executable by `PUBLIC`. Advisor re-run clean. |
 | Performance | INFO | Foreign key `media_uploaded_by_foreign` has no covering index | **Open.** Add an index on `media.uploaded_by` with the Phase 3 media upload work. |
 | Performance | INFO | 34 unused indexes | **Ignore.** The database is empty; re-check after launch traffic. |
 
