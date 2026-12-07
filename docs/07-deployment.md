@@ -54,7 +54,7 @@ docker compose exec -T -e APP_ENV=production -e DB_URL="<DB_URL_UNPOOLED>" backe
 
 ### Current state (2026-12-07)
 
-20 migrations applied over the session pooler (region `ap-northeast-1`, Tokyo): 25 tables, all with RLS enabled. `SiteSettingsSeeder` run (6 settings). No users, products or articles yet. The repository now has 21: `2026_12_07_113425_add_uploaded_by_index_to_media_table` (Phase 3) is pending in production. No admin user exists in production yet: create one with `AdminUserSeeder`, setting both `ADMIN_EMAIL` and `ADMIN_PASSWORD` (without both it creates nothing in production).
+All 21 migrations applied over the session pooler (region `ap-northeast-1`, Tokyo): 25 tables, all with RLS enabled. `SiteSettingsSeeder` run (6 settings). No users, products or articles yet. No admin user exists in production yet: create one with `AdminUserSeeder`, setting both `ADMIN_EMAIL` and `ADMIN_PASSWORD` (without both it creates nothing in production).
 
 Lockdown verified: `anon` and `authenticated` hold no privileges on any `public` table or sequence, and the `postgres` role's default privileges grant them nothing. The remaining default privileges that mention them belong to `supabase_admin` and apply only to objects the platform itself creates.
 
@@ -64,8 +64,8 @@ Lockdown verified: `anon` and `authenticated` hold no privileges on any `public`
 |---|---|---|---|
 | Security | INFO | RLS enabled with no policies, 25 tables | **Intended.** Deny-all for the API roles; Laravel connects as the table owner, which bypasses RLS. |
 | Security | WARN | `public.rls_auto_enable()` is `SECURITY DEFINER` and executable by `anon` / `authenticated` | **Fixed** by migration `2026_12_07_112309_revoke_public_execute_on_supabase_functions` (tested in `SupabaseFunctionLockdownTest`). Not ORLUNE code: Supabase created it for its "auto-enable RLS" event trigger (`ensure_rls`). `PUBLIC` held `EXECUTE`, which `anon` / `authenticated` inherit. The migration revokes it, and functions the `postgres` role creates from now on are no longer executable by `PUBLIC`. Advisor re-run clean. |
-| Performance | INFO | Foreign key `media_uploaded_by_foreign` has no covering index | **Fixed in code** by migration `2026_12_07_113425_add_uploaded_by_index_to_media_table` (Phase 3). **Not yet applied to production:** run `make migrate-prod`, then re-run the performance advisor. |
-| Performance | INFO | 34 unused indexes | **Ignore.** The database is empty; re-check after launch traffic. |
+| Performance | INFO | Foreign key `media_uploaded_by_foreign` has no covering index | **Fixed** by migration `2026_12_07_113425_add_uploaded_by_index_to_media_table` (Phase 3), applied 2026-12-07. Advisor re-run: no longer reported. |
+| Performance | INFO | 35 unused indexes | **Ignore.** The database is empty; re-check after launch traffic. |
 
 ### Backups
 

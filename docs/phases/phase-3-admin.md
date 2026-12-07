@@ -1,6 +1,6 @@
 # Phase 3 — Admin Authentication & Management: Report
 
-- **Status:** Complete, awaiting approval
+- **Status:** Complete, merged to `main` 2026-12-07
 - **Date:** 2026-12-07
 - **Branch:** `phase/3-admin`
 
@@ -128,6 +128,7 @@ Full reference: [03-api-reference.md → Admin Endpoints](../03-api-reference.md
   - deleting a link with clicks and a category with products are both refused with an explanation
   - media library, and the upload endpoint's "not set up" reply
   - unauthenticated API call returns 401
+- **A real Cloudinary round trip** (2026-12-07, with the project's keys): an 800×600 PNG uploaded from the media library landed in the `orlune/` folder, and its stored size, format and dimensions matched the file exactly. Alt text saved. Deleting it removed the record, and Cloudinary then returned 404 for the file.
 
 ## Fixed along the way
 
@@ -144,12 +145,12 @@ Full reference: [03-api-reference.md → Admin Endpoints](../03-api-reference.md
 ## Production database
 
 - Migration `112309` (function lockdown) is applied to Supabase, and the advisor is clean.
-- **Migration `113425` (media index) is not applied yet.** Run `make migrate-prod`, or the equivalent docker command in [07-deployment.md](../07-deployment.md).
+- Migration `113425` (media index) is applied to Supabase (2026-12-07), and the advisor no longer reports the missing index.
 - **No admin user exists in production yet.** Create one with `AdminUserSeeder`, setting both `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 
 ## Known Limitations
 
-- **Cloudinary is untested against the real service.** The upload flow is covered by tests with faked Cloudinary responses. Until `CLOUDINARY_*` keys are in `backend/.env`, uploading returns "Image uploads are not set up yet". The rest of the admin works without them.
+- **Cloudinary keys are needed per environment.** Without `CLOUDINARY_*` in `backend/.env`, uploading returns "Image uploads are not set up yet" and the rest of the admin still works. Production keys are set in Phase 7.
 - **No admin activity log.** Who changed what, and when, is not recorded yet.
 - **No user management.** Admins and editors are created by seeder or tinker. There is no password reset or "remember me".
 - **Dropdowns load the first 100** categories, brands and programs. That's fine at the current scale; searchable pickers can replace them later.
