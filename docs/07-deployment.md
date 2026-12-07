@@ -54,14 +54,18 @@ docker compose exec -T -e APP_ENV=production -e DB_URL="<DB_URL_UNPOOLED>" backe
 
 ### Current state (2026-12-07)
 
-**Empty. Migrations not run yet.** Waiting for the Session pooler URI to be added to `backend/.env.production`. Then:
+All 19 migrations applied over the session pooler (region `ap-northeast-1`, Tokyo): 25 tables, all with RLS enabled. `SiteSettingsSeeder` run (6 settings). No users, products or articles yet. The first admin user is created in Phase 3.
 
-1. `make migrate-prod`, then `make migrate-prod-status` (all 19 migrations should show `Ran`).
-2. Seed `SiteSettingsSeeder` only.
-3. Check that `anon` and `authenticated` have no privileges on any `public` table, and that RLS is on for every table.
-4. Run the Supabase security and performance advisors and fix or record each finding here.
+Lockdown verified: `anon` and `authenticated` hold no privileges on any `public` table or sequence, and the `postgres` role's default privileges grant them nothing. The remaining default privileges that mention them belong to `supabase_admin` and apply only to objects the platform itself creates.
 
-The first admin user is created in Phase 3.
+#### Supabase advisor findings
+
+| Advisor | Level | Finding | Status |
+|---|---|---|---|
+| Security | INFO | RLS enabled with no policies, 25 tables | **Intended.** Deny-all for the API roles; Laravel connects as the table owner, which bypasses RLS. |
+| Security | WARN | `public.rls_auto_enable()` is `SECURITY DEFINER` and executable by `anon` / `authenticated` | **Open.** Not ORLUNE code: Supabase created it for its "auto-enable RLS" event trigger (`ensure_rls`). It only works as a trigger, but `PUBLIC` holds `EXECUTE`. Fix: revoke `EXECUTE` from `PUBLIC`, `anon`, `authenticated` in a new migration. |
+| Performance | INFO | Foreign key `media_uploaded_by_foreign` has no covering index | **Open.** Add an index on `media.uploaded_by` with the Phase 3 media upload work. |
+| Performance | INFO | 34 unused indexes | **Ignore.** The database is empty; re-check after launch traffic. |
 
 ### Backups
 
