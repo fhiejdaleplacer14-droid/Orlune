@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* ORLUNE design tokens — see docs/04-design-system.md */
+@theme {
+  --color-ivory: #f7f5f0;
+  --color-beige: #eeeae2;
+  --color-charcoal: #252725;
+  --color-muted: #777872;
+  --color-olive: #777e68;
+  --color-line: #e5e1d9;
+  --color-white: #ffffff;
+
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+}

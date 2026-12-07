@@ -1,0 +1,81 @@
+# ORLUNE
+
+> Discover More. Choose Better.
+
+A premium, editorial product discovery and affiliate platform. Visitors browse curated products, collections, reviews, and buying guides, then are redirected to external marketplaces through affiliate links. ORLUNE does not sell, ship, or process payments.
+
+**Stack:** Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Laravel 13 (PHP 8.5) · PostgreSQL 17 · Cloudinary · Docker
+
+## Status
+
+Phase 1 (Project Foundation) complete, awaiting approval. See [docs/phases/phase-1-foundation.md](docs/phases/phase-1-foundation.md).
+
+## Quick Start
+
+Prerequisites: Docker Desktop (running), Git. Node.js is optional (only for editor IntelliSense).
+
+```bash
+# 1. Environment files (never committed)
+cp .env.example .env                    # set DB_PASSWORD to a random value
+cp backend/.env.example backend/.env
+docker compose run --rm backend php artisan key:generate
+
+# 2. Start everything
+docker compose up -d --build            # or: make up
+
+# 3. Prepare the database
+docker compose exec backend php artisan migrate
+```
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| API | http://localhost:8000/api/v1 |
+| API health | http://localhost:8000/api/v1/health |
+| PostgreSQL | localhost:5432 (credentials from `.env`) |
+
+The homepage shows a live status panel confirming the frontend reaches Laravel and Laravel reaches PostgreSQL.
+
+### Common commands
+
+| Command | Purpose |
+|---|---|
+| `make up` / `make down` | Start / stop the stack |
+| `make logs` | Follow all logs |
+| `make test-backend` | Run Laravel tests |
+| `make artisan c="route:list"` | Any artisan command |
+| `make npm c="run lint"` | Any npm command in the frontend container |
+
+Without `make` (Windows), run the `docker compose ...` command shown in the [Makefile](Makefile).
+
+## Project Layout
+
+```
+backend/    Laravel 13 API (versioned under /api/v1)
+frontend/   Next.js App Router (public site + admin)
+docker/     Dockerfiles
+docs/       Brief, architecture, API, design system, ADRs, phase reports
+```
+
+## Documentation
+
+| Doc | Purpose |
+|---|---|
+| [docs/00-project-brief.md](docs/00-project-brief.md) | Full requirements and phase plan |
+| [docs/01-architecture.md](docs/01-architecture.md) | Architecture and folder structure |
+| [docs/03-api-reference.md](docs/03-api-reference.md) | API conventions and endpoints |
+| [docs/04-design-system.md](docs/04-design-system.md) | Colors, typography, icons |
+| [docs/decisions/](docs/decisions/) | Architecture decision records |
+| [docs/phases/](docs/phases/) | Per-phase reports |
+
+## Development Phases
+
+1. Project Foundation
+2. Database & Backend Foundation
+3. Admin Authentication & Management
+4. Public Website
+5. Content Management & Affiliate Tracking
+6. SEO, Performance & QA
+7. Production Deployment & Launch
+
+Each phase is reviewed, tested, documented, and approved before the next begins.
