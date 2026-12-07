@@ -26,6 +26,14 @@
         <env name="DB_CONNECTION" value="pgsql" force="true"/>
         <env name="DB_DATABASE" value="orlune_testing" force="true"/>
         <env name="DB_URL" value=""/>
+        <!--
+            The Docker backend container exports DB_* as real environment variables, and Laravel reads
+            $_SERVER before $_ENV. A forced <env> only sets $_ENV/putenv, so without these the suite
+            would refresh the dev database. <server> entries always win.
+        -->
+        <server name="DB_CONNECTION" value="pgsql"/>
+        <server name="DB_DATABASE" value="orlune_testing"/>
+        <server name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

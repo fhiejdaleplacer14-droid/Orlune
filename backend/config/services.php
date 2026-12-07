@@ -28,6 +28,19 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Cloudinary: signed direct uploads from the admin app (the secret never leaves the server).
+    | Uploads are limited to `folder` and `allowed_formats`; size is verified after upload.
+    */
+    'cloudinary' => [
+        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+        'api_key' => env('CLOUDINARY_API_KEY'),
+        'api_secret' => env('CLOUDINARY_API_SECRET'),
+        'folder' => env('CLOUDINARY_FOLDER', 'orlune'),
+        'allowed_formats' => ['jpg', 'png', 'webp', 'avif'],
+        'max_bytes' => 10 * 1024 * 1024,
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

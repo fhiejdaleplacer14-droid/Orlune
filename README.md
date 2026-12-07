@@ -9,7 +9,8 @@ A premium, editorial product discovery and affiliate platform. Visitors browse c
 ## Status
 
 - Phase 1 (Project Foundation): complete, see [report](docs/phases/phase-1-foundation.md)
-- Phase 2 (Database & Backend Foundation): complete, awaiting approval, see [report](docs/phases/phase-2-database-backend.md)
+- Phase 2 (Database & Backend Foundation): complete, see [report](docs/phases/phase-2-database-backend.md)
+- Phase 3 (Admin Authentication & Management): complete, awaiting approval, see [report](docs/phases/phase-3-admin.md)
 
 ## Quick Start
 
@@ -31,6 +32,7 @@ docker compose exec backend php artisan migrate --seed
 | Service | URL |
 |---|---|
 | Frontend | http://localhost:3000 |
+| Admin | http://localhost:3000/admin (sign in with the seeded admin) |
 | API | http://localhost:8000/api/v1 |
 | API health | http://localhost:8000/api/v1/health |
 | PostgreSQL | localhost:5432 (credentials from `.env`) |
@@ -38,6 +40,10 @@ docker compose exec backend php artisan migrate --seed
 The first `docker compose up` installs PHP dependencies into a Docker volume, so the API takes a minute to respond the first time.
 
 The homepage shows a live status panel confirming the frontend reaches Laravel and Laravel reaches PostgreSQL.
+
+Image uploads in the admin need Cloudinary keys: set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `backend/.env`. Without them the admin works, but uploading returns "Image uploads are not set up yet".
+
+The frontend dev server runs Turbopack, which does not see file changes through the Docker bind mount on Windows. After editing frontend files, run `docker compose restart frontend`.
 
 ### Common commands
 
@@ -69,7 +75,7 @@ docs/       Brief, architecture, API, design system, ADRs, phase reports
 | [docs/02-database-design.md](docs/02-database-design.md) | Database schema and constraints |
 | [docs/03-api-reference.md](docs/03-api-reference.md) | API conventions and endpoints |
 | [docs/04-design-system.md](docs/04-design-system.md) | Colors, typography, icons |
-| [docs/07-deployment.md](docs/07-deployment.md) | Production database (Neon) and deployment |
+| [docs/07-deployment.md](docs/07-deployment.md) | Production database (Supabase) and deployment |
 | [docs/decisions/](docs/decisions/) | Architecture decision records |
 | [docs/phases/](docs/phases/) | Per-phase reports |
 

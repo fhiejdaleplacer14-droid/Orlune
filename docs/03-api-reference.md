@@ -130,4 +130,85 @@ Article card: `title, slug, excerpt, type, cover, reading_time_minutes, author{n
 
 ## Admin Endpoints
 
-Added in Phase 3 (authentication) and Phase 5 (content and analytics).
+All under `/api/v1/admin`. Added in Phase 3. Articles, collections, settings and click analytics follow in Phase 5.
+
+### Authentication
+
+The admin uses **Sanctum SPA cookie authentication** ([ADR-0001](decisions/ADR-0001-foundation-choices.md)): a Laravel session cookie plus CSRF protection. There are no API tokens, and bearer tokens are ignored.
+
+1. `GET /sanctum/csrf-cookie` (at the API origin, not under `/api/v1`) sets the `XSRF-TOKEN` cookie.
+2. Every write sends that cookie's value back in the `X-XSRF-TOKEN` header, with `credentials: "include"`.
+3. `POST /admin/login` starts the session. The browser's origin must be listed in `SANCTUM_STATEFUL_DOMAINS` (local: `localhost:3000`). Requests from other origins get no session, and login returns 403.
+
+A `419` means the CSRF token expired: fetch the cookie again and retry once. The frontend client (`frontend/src/lib/admin/client.ts`) does this automatically.
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/login` | `{ email, password }` → `{ data: user }`. Wrong credentials → 422 on `email`. Limited to 5 attempts per minute per email + IP. |
+| POST | `/logout` | Ends the session → 204 |
+| GET | `/me` | `{ data: { id, name, email, role } }` |
+
+### Authorization
+
+Every endpoint except `/login` needs a session (otherwise 401) and is limited to 300 requests per minute per user.
+
+| Role | Can use |
+|---|---|
+| `admin` | everything |
+| `editor` | dashboard, categories, brands, products, media |
+
+Merchants, affiliate programs and affiliate links are admin-only (`manage-affiliates` gate), so an editor gets 403. Catalog endpoints use the `manage-catalog` gate.
+
+### Lists
+
+Every index endpoint is paginated like the public API and accepts `q` (search; `%` and `_` match literally), `per_page` (1–100, default 25) and `page`. Products also accept `status`, `category_id` and `brand_id`.
+
+### Endpoints
+
+| Method | Path | Role | Notes |
+|---|---|---|---|
+| GET | `/dashboard` | editor | Totals (published products, articles, categories, affiliate clicks), most-clicked products (30 days), latest published articles |
+| GET, POST | `/categories` | editor | |
+| GET, PUT, DELETE | `/categories/{id}` | editor | Delete → 409 while products or articles use it |
+| GET, POST | `/brands` | editor | |
+| GET, PUT, DELETE | `/brands/{id}` | editor | Delete → 409 while products use it |
+| GET, POST | `/products` | editor | |
+| GET, PUT, DELETE | `/products/{id}` | editor | Delete → 409 when it has click history or appears in an article or collection (archive it instead) |
+| POST | `/media/signature` | editor | Signed parameters for a direct browser upload to Cloudinary |
+| GET, POST | `/media` | editor | `POST` registers an uploaded image by `public_id` (see below) |
+| GET, PUT, DELETE | `/media/{id}` | editor | `PUT` changes `alt_text` only. Delete → 409 while the image is used anywhere |
+| GET, POST | `/merchants` | admin | |
+| GET, PUT, DELETE | `/merchants/{id}` | admin | Delete → 409 while it has programs |
+| GET, POST | `/affiliate-programs` | admin | |
+| GET, PUT, DELETE | `/affiliate-programs/{id}` | admin | Delete → 409 while it has links |
+| GET, POST | `/products/{id}/affiliate-links` | admin | Primary link listed first |
+| GET, PUT, DELETE | `/affiliate-links/{id}` | admin | Delete → 409 when it has clicks (set it inactive instead) |
+
+Slugs are optional on create. When missing, one is generated from the name. Slugs must be unique, lowercase and hyphenated.
+
+`409 Conflict` responses carry a readable `message` saying what to do instead, e.g. `{"message": "Reassign this brand's 3 product(s) first."}`.
+
+### Products
+
+- `PUT /products/{id}` replaces the gallery only when `images` is present.
+- `images` is an ordered list of `{ media_id, alt_text }` (max 20, no duplicates). The first image is the cover.
+- `specifications` is a list of `{ label, value }` (max 30). `pros` and `cons` are lists of strings (max 10 each).
+- `rating` is a whole number from 1 to 10.
+- Saving with `status: "published"` and no `published_at` publishes it now; a future `published_at` schedules it.
+- Responses include `is_live`.
+
+### Affiliate links
+
+- `destination_url` must be a valid `https://` URL (max 2048 characters) with no username or password. The database enforces https as well.
+- Setting `is_primary: true` demotes the product's current primary link in the same transaction.
+- Inactive links are kept for reporting but never shown to visitors.
+
+### Image uploads (Cloudinary)
+
+Images go straight from the browser to Cloudinary. The API never receives the file.
+
+1. `POST /media/signature` → `{ upload_url, api_key, timestamp, signature, folder, allowed_formats, max_bytes }`. The signature covers `allowed_formats`, `folder` and `timestamp`, so uploads can only land in the ORLUNE folder as JPG, PNG, WebP or AVIF.
+2. The browser posts the file and those fields to `upload_url`.
+3. `POST /media` with `{ public_id, alt_text? }`. The API looks the asset up through Cloudinary's Admin API and trusts only what Cloudinary reports (format, size, dimensions). Anything over 10 MB or in another format is deleted from Cloudinary and refused with 422. Registering the same `public_id` twice returns the existing record.
+
+If the `CLOUDINARY_*` keys are missing, the upload endpoints return 503 "Image uploads are not set up yet". Deleting media also deletes it from Cloudinary. If Cloudinary fails, the record is kept and the API returns 502.

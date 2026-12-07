@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['product_id', 'affiliate_program_id', 'destination_url', 'tracking_label', 'is_primary', 'status'])]
 class AffiliateLink extends Model
@@ -41,5 +42,11 @@ class AffiliateLink extends Model
     public function affiliateProgram(): BelongsTo
     {
         return $this->belongsTo(AffiliateProgram::class);
+    }
+
+    /** @return HasMany<AffiliateClick, $this> */
+    public function affiliateClicks(): HasMany
+    {
+        return $this->hasMany(AffiliateClick::class);
     }
 }
