@@ -58,4 +58,15 @@ describe("ProductCard", () => {
     render(<ProductCard product={product} note="Best overall" />);
     expect(screen.getByText("Best overall")).toBeInTheDocument();
   });
+
+  it("badges the highest-rated products, unless the editor wrote a note", () => {
+    const { rerender } = render(<ProductCard product={{ ...product, rating: 9 }} />);
+    expect(screen.getByText("Top rated")).toBeInTheDocument();
+
+    rerender(<ProductCard product={{ ...product, rating: 9 }} note="Best budget" />);
+    expect(screen.queryByText("Top rated")).not.toBeInTheDocument();
+
+    rerender(<ProductCard product={{ ...product, rating: 8 }} />);
+    expect(screen.queryByText("Top rated")).not.toBeInTheDocument();
+  });
 });

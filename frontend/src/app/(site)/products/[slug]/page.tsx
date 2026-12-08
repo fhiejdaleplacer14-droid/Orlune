@@ -71,11 +71,7 @@ async function ProductDetail({ params }: { params: PageProps<"/products/[slug]">
           <h1 className="mt-2 font-serif text-4xl leading-tight sm:text-5xl">{product.name}</h1>
           <p className="mt-4 text-lg leading-relaxed text-muted">{product.short_description}</p>
 
-          {product.rating !== null && (
-            <div className="mt-6 border-t border-line pt-6">
-              <Rating value={product.rating} size="lg" />
-            </div>
-          )}
+          <QuickVerdict product={product} />
 
           <div className="mt-8">
             <BuyButtons offers={product.offers} context={{ source: "product" }} disclosure={amazonDisclosure} />
@@ -118,6 +114,40 @@ async function ProductDetail({ params }: { params: PageProps<"/products/[slug]">
         </section>
       )}
     </div>
+  );
+}
+
+/** The short answer before the details: our score, the main reasons, and a jump to the full review. */
+function QuickVerdict({ product }: { product: Product }) {
+  const reasons = product.pros.slice(0, 3);
+  if (product.rating === null && reasons.length === 0) return null;
+
+  return (
+    <section aria-labelledby="verdict" className="mt-6 rounded-md border border-line bg-white p-5">
+      <h2 id="verdict" className="text-xs font-medium tracking-[0.2em] uppercase">
+        Quick verdict
+      </h2>
+      {product.rating !== null && (
+        <div className="mt-3">
+          <Rating value={product.rating} size="lg" />
+        </div>
+      )}
+      {reasons.length > 0 && (
+        <ul className="mt-4 space-y-2 text-sm">
+          {reasons.map((reason) => (
+            <li key={reason} className="flex gap-2.5">
+              <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-olive" />
+              <span>{reason}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {product.editorial_review && (
+        <a href="#review" className="mt-4 inline-block text-sm underline underline-offset-2 hover:text-olive">
+          Read our full review
+        </a>
+      )}
+    </section>
   );
 }
 

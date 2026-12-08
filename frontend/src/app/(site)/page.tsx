@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BadgeCheck, ExternalLink, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -9,14 +9,28 @@ import { ProductGrid } from "@/components/product/product-card";
 import { Unavailable } from "@/components/site/unavailable";
 import { CardGridSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { siteConfig } from "@/config/site";
-import { getCategories, getHome } from "@/lib/api/public";
+import { getCategories, getHome, getSettings } from "@/lib/api/public";
 
-export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name} · ${siteConfig.tagline}` },
-  description:
-    "ORLUNE is an independent fashion and styling journal: outfit ideas, styling guides and honest reviews of the clothing, shoes, bags and jewelry worth owning.",
-  alternates: { canonical: "/" },
-};
+const DEFAULT_DESCRIPTION =
+  "ORLUNE is an independent fashion and styling journal: outfit ideas, styling guides and honest reviews of the clothing, shoes, bags and jewelry worth owning.";
+
+/** Title and description come from Settings → Search engines, with the built-in text as fallback. */
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  const seo = settings.status === "ok" ? settings.data.default_seo : null;
+  return {
+    title: { absolute: seo?.title || `${siteConfig.name} · ${siteConfig.tagline}` },
+    description: seo?.description || DEFAULT_DESCRIPTION,
+    alternates: { canonical: "/" },
+  };
+}
+
+/** Promises the About page already makes, repeated where first-time visitors decide whether to trust us. */
+const TRUST_POINTS = [
+  { icon: Star, text: "Rated by us out of 10, never copied from a store" },
+  { icon: BadgeCheck, text: "Same price for you: the store pays any commission" },
+  { icon: ExternalLink, text: "Every button goes straight to the store’s own page" },
+];
 
 /** Blog-first homepage: the journal leads, the shop follows. */
 export default function HomePage() {
@@ -48,6 +62,19 @@ function Hero() {
             Shop the edit
           </Link>
         </div>
+        <ul className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:flex-wrap sm:gap-x-8" aria-label="Why trust ORLUNE">
+          {TRUST_POINTS.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-center gap-2">
+              <Icon aria-hidden className="size-4 shrink-0 text-olive" />
+              {text}
+            </li>
+          ))}
+          <li>
+            <Link href="/about" className="underline underline-offset-2 hover:text-charcoal">
+              How we choose
+            </Link>
+          </li>
+        </ul>
       </div>
     </section>
   );
@@ -91,7 +118,7 @@ async function HomeSections() {
     );
   }
 
-  const { latest_articles: articles, collections, trending_products: trending } = result.data;
+  const { latest_articles: articles, collections, trending_products: trending, top_rated_products: topRated = [] } = result.data;
   const [featured, ...moreArticles] = articles;
 
   return (
@@ -100,6 +127,12 @@ async function HomeSections() {
         <section aria-label="Featured story" className="mx-auto mt-16 w-full max-w-6xl px-5 sm:px-8">
           <FeaturedArticle article={featured} eyebrow="New in the journal" />
         </section>
+      )}
+
+      {topRated.length > 0 && (
+        <Section id="top-rated" eyebrow="Rated by ORLUNE" title="Top-rated picks" link={{ label: "All top-rated", href: "/explore?sort=top_rated" }}>
+          <ProductGrid products={topRated.slice(0, 4)} context={{ source: "home" }} />
+        </Section>
       )}
 
       {moreArticles.length > 0 && (

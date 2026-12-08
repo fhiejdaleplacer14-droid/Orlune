@@ -127,11 +127,15 @@ export interface Home {
   collections: CollectionCard[];
   trending_products: ProductCard[];
   latest_products: ProductCard[];
+  /** Highest ORLUNE ratings first (rated products only). */
+  top_rated_products: ProductCard[];
 }
 
 export interface SiteSettings {
   site_name: string | null;
   tagline: string | null;
+  contact_email: string | null;
+  default_seo: Seo | null;
   affiliate_disclosure: string | null;
   amazon_associates_disclosure: string | null;
   social_links: Record<string, string>;

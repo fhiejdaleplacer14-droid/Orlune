@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ActiveStatus;
+use App\Models\Concerns\RecordsAdminChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['merchant_id', 'program_name', 'region', 'tracking_configuration', 'disclosure_text', 'status'])]
 class AffiliateProgram extends Model
 {
-    use HasFactory;
+    use HasFactory, RecordsAdminChanges;
 
     protected function casts(): array
     {
@@ -19,6 +20,11 @@ class AffiliateProgram extends Model
             'tracking_configuration' => 'array',
             'status' => ActiveStatus::class,
         ];
+    }
+
+    public function activityLabel(): string
+    {
+        return $this->program_name;
     }
 
     /** @return BelongsTo<Merchant, $this> */

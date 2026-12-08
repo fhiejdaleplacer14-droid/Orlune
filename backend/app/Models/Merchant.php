@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ActiveStatus;
+use App\Models\Concerns\RecordsAdminChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'slug', 'website_url', 'logo_media_id', 'status'])]
 class Merchant extends Model
 {
-    use HasFactory;
+    use HasFactory, RecordsAdminChanges;
 
     protected function casts(): array
     {

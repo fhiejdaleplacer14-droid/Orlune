@@ -29,9 +29,16 @@ export default function PrivacyPage() {
         The contact form asks for your name, email address, a topic and your message. We use them only to read and answer
         your message. We don’t add you to a mailing list and we don’t sell or share your details.
       </p>
+      <h3>When you read a page</h3>
+      <p>
+        We count page views so we know which articles and products people read. Each view adds one to a daily total for that
+        page; we store the page, the day and, for the first page you open in a tab, the name of the website that sent you
+        (for example, pinterest.com). We do not record your IP address, set a cookie or give you an identifier, so views
+        can’t be linked to you or to each other.
+      </p>
       <h3>When you click a store link</h3>
       <p>
-        When you click a button such as “View on Amazon”, we count the click so we know which products and articles people
+        When you click a button such as “Check on Amazon”, we count the click so we know which products and articles people
         find useful. We record the product and store link, the kind of page you clicked from, the article (if any), the
         time, and the name of the website that sent you to us (for example, pinterest.com, never the full address). We do
         not record your IP address, and the count is not linked to you.
@@ -45,7 +52,7 @@ export default function PrivacyPage() {
 
       <h2>What we don’t do</h2>
       <ul>
-        <li>We don’t use analytics, advertising or social media tracking scripts.</li>
+        <li>We don’t use third-party analytics, advertising or social media tracking scripts. The counts above are our own.</li>
         <li>We don’t set cookies on visitors. See <Link href="/cookies">Cookies &amp; Tracking</Link>.</li>
         <li>We don’t have customer accounts, and we don’t sell anything directly.</li>
       </ul>
@@ -66,7 +73,7 @@ export default function PrivacyPage() {
       <h2>How long we keep it</h2>
       <p>
         We keep contact messages for as long as we need them to answer you and keep a record of the conversation, and delete
-        them sooner if you ask. Click counts contain no personal information and may be kept as statistics.
+        them sooner if you ask. Page-view and click counts contain no personal information and may be kept as statistics.
       </p>
 
       <h2>Your rights</h2>

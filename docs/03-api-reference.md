@@ -73,10 +73,11 @@ All public endpoints except `/health` are rate limited to **120 requests/minute 
 
 | Key | Content |
 |---|---|
-| `latest_articles` | 4 newest article cards |
-| `collections` | 4 newest collections with `products_count` |
+| `latest_articles` | 4 article cards: the featured article from Settings first (if chosen and live), then the newest |
+| `collections` | 4 collections: those chosen in Settings, in that order, topped up with the newest; with `products_count` |
 | `trending_products` | 8 product cards, most outbound clicks in the last 30 days |
 | `latest_products` | 8 newest product cards |
+| `top_rated_products` | 8 rated product cards, highest ORLUNE rating first |
 
 ### Products
 
@@ -87,7 +88,7 @@ All public endpoints except `/health` are rate limited to **120 requests/minute 
 | `q` | string ≤ 100 | Full-text search (name > short description > description). Ranked by relevance unless `sort` is given. |
 | `category` | slug | |
 | `brand` | slug | |
-| `sort` | `newest` \| `popular` | Default `newest`. `popular` = most outbound clicks in the last 30 days ("editorial popularity"). |
+| `sort` | `newest` \| `popular` \| `top_rated` | Default `newest`. `popular` = most outbound clicks in the last 30 days ("editorial popularity"). `top_rated` = highest ORLUNE rating first, unrated last. |
 | `per_page` | 1–48 | Default 24 |
 | `page` | ≥ 1 | |
 
@@ -110,7 +111,7 @@ Product card: `name, slug, short_description, rating, category{name,slug}, brand
 
 ### Settings
 
-`GET /settings` returns the public subset of site settings only: `site_name`, `tagline`, `affiliate_disclosure`, `amazon_associates_disclosure`, `social_links` (always an object). A missing setting is `null`, never absent.
+`GET /settings` returns the public subset of site settings only: `site_name`, `tagline`, `contact_email`, `default_seo{title,description}`, `affiliate_disclosure`, `amazon_associates_disclosure`, `social_links` (always an object). A missing setting is `null`, never absent.
 
 ### Articles
 
@@ -137,7 +138,7 @@ Article card: `title, slug, excerpt, type, cover, reading_time_minutes, author{n
 
 ### Public writes
 
-The only two public writes. Both are anonymous and store no IP address. They run **without** Sanctum's stateful middleware, so they need no CSRF token and set no cookies.
+The only three public writes. All are anonymous and store no IP address. They run **without** Sanctum's stateful middleware, so they need no CSRF token and set no cookies.
 
 `POST /affiliate-clicks` counts a click on a buy button. The site sends it with `navigator.sendBeacon` as form data, which needs no CORS preflight.
 
@@ -150,7 +151,17 @@ The only two public writes. Both are anonymous and store no IP address. They run
 
 Returns `204`. Requests from known crawlers (by user agent) also get `204` but are not counted. Rate limit: 30/minute per IP.
 
-`POST /contact` stores a contact-form message (admin inbox: Phase 5).
+`POST /page-views` counts one page view (Phase 5). The site sends it with `navigator.sendBeacon` as form data, and skips it in browsers that have signed in to the admin.
+
+| Field | Rules |
+|---|---|
+| `type` | `home` \| `explore` \| `blog` \| `collections` \| `categories` \| `brands` \| `page`, or a detail type: `product` \| `article` \| `collection` \| `category` \| `brand` |
+| `slug` | required for detail types; the item must be visible to the public, otherwise nothing is stored |
+| `referrer` | optional URL ≤ 2048, sent for the first page of a tab only; only its host is stored |
+
+Returns `204`. Views are stored as daily totals per page and referring host (`page_view_days`), with the day in the reporting time zone (`REPORTING_TIMEZONE`, default Asia/Manila). Crawlers are not counted. Rate limit: 120/minute per IP.
+
+`POST /contact` stores a contact-form message for the admin inbox.
 
 | Field | Rules |
 |---|---|
@@ -165,7 +176,7 @@ Returns `204`, or `422` with field errors. A filled spam trap or a form sent les
 
 ## Admin Endpoints
 
-All under `/api/v1/admin`. Added in Phase 3. Articles, collections, settings and click analytics follow in Phase 5.
+All under `/api/v1/admin`. Added in Phases 3 and 5.
 
 ### Authentication
 
@@ -190,19 +201,30 @@ Every endpoint except `/login` needs a session (otherwise 401) and is limited to
 | Role | Can use |
 |---|---|
 | `admin` | everything |
-| `editor` | dashboard, categories, brands, products, media |
+| `editor` | dashboard, analytics, articles, collections, tags, categories, brands, products, media |
 
-Merchants, affiliate programs and affiliate links are admin-only (`manage-affiliates` gate), so an editor gets 403. Catalog endpoints use the `manage-catalog` gate.
+Merchants, affiliate programs and affiliate links are admin-only (`manage-affiliates` gate), and so are settings and the contact inbox (`manage-site` gate), so an editor gets 403. Catalog, content and analytics endpoints use the `manage-catalog` gate.
 
 ### Lists
 
-Every index endpoint is paginated like the public API and accepts `q` (search; `%` and `_` match literally), `per_page` (1–100, default 25) and `page`. Products also accept `status`, `category_id` and `brand_id`.
+Every index endpoint is paginated like the public API and accepts `q` (search; `%` and `_` match literally), `per_page` (1–100, default 25) and `page`. Products also accept `status`, `category_id` and `brand_id`; articles accept `status`, `type`, `category_id` and `tag_id`; collections accept `status`; contact messages accept `unread=1`.
 
 ### Endpoints
 
 | Method | Path | Role | Notes |
 |---|---|---|---|
-| GET | `/dashboard` | editor | Totals (published products, articles, categories, affiliate clicks), most-clicked products (30 days), latest published articles |
+| GET | `/dashboard` | editor | Totals (published products, articles, categories, affiliate clicks, page views in 30 days, unread messages), most-clicked products (30 days), latest published articles, `recent_activity` (last 10 admin changes) |
+| GET | `/analytics` | editor | `from`, `to` (Y-m-d, up to 366 days, default the last 30): totals, `daily` views and clicks, top viewed and clicked products, articles, referring sources |
+| GET, POST | `/articles` | editor | |
+| GET, PUT, DELETE | `/articles/{id}` | editor | Delete → 409 when it has click history (archive it instead) |
+| GET | `/articles/{id}/preview` | editor | The article in the public shape, whatever its status |
+| GET, POST | `/collections` | editor | |
+| GET, PUT, DELETE | `/collections/{id}` | editor | |
+| GET, POST | `/tags` | editor | With `articles_count` |
+| GET, PUT, DELETE | `/tags/{id}` | editor | |
+| GET, PUT | `/settings` | admin | All site settings; an empty optional value restores its default |
+| GET | `/contact-messages` | admin | Newest first, with `unread_count` |
+| GET, PUT, DELETE | `/contact-messages/{id}` | admin | `GET` marks it read; `PUT {read: bool}` marks it read or unread |
 | GET, POST | `/categories` | editor | |
 | GET, PUT, DELETE | `/categories/{id}` | editor | Delete → 409 while products or articles use it |
 | GET, POST | `/brands` | editor | |
@@ -231,6 +253,20 @@ Slugs are optional on create. When missing, one is generated from the name. Slug
 - `rating` is a whole number from 1 to 10.
 - Saving with `status: "published"` and no `published_at` publishes it now; a future `published_at` schedules it.
 - Responses include `is_live`.
+
+### Articles
+
+- `content` is HTML from the admin editor, at most 200,000 characters. It is cleaned on save (Symfony HTML Sanitizer): only paragraphs, h2–h4, bold, italic, underline, strike, lists, quotes, rules, links (https, http, mailto or site-relative; `rel="noopener"` is added) and images from `res.cloudinary.com` are kept.
+- `status` is `draft`, `scheduled`, `published` or `archived`. Published with no date publishes now; published with a future date becomes scheduled; scheduled needs a future date.
+- `tags` is a list of names (max 20); unknown names create tags. `products` is an ordered list of `{ product_id, note }` (max 30); `note` is the badge shown on the site, e.g. "Best overall".
+
+### Collections
+
+`products` is an ordered list of product ids (max 100). `published_at` is set the first time a collection is published.
+
+### Activity log and site refresh
+
+Saving any content (products, articles, collections, tags, categories, brands, media, affiliate records and settings) logs an admin activity (`admin_activities`, shown on the dashboard) and asks the website to refresh its cached pages: the API posts `{ tags }` to `FRONTEND_REVALIDATE_URL` with the `X-Revalidate-Secret` header (`REVALIDATE_SECRET`, the same value on both sides). If that call fails, the save still succeeds and pages update within minutes.
 
 ### Affiliate links
 

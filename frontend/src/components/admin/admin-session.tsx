@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/client";
 import { adminApi } from "@/lib/admin/client";
 import type { AdminUser } from "@/lib/admin/types";
+import { markStaffBrowser } from "@/lib/staff";
 import { Loading, Notice } from "./ui";
 
 interface Session {
@@ -34,7 +35,10 @@ export function AdminSession({ children }: { children: ReactNode }) {
   useEffect(() => {
     adminApi
       .get<{ data: AdminUser }>("/me")
-      .then(({ data }) => setState({ status: "signed-in", user: data }))
+      .then(({ data }) => {
+        markStaffBrowser();
+        setState({ status: "signed-in", user: data });
+      })
       .catch((error) => {
         if (error instanceof ApiError && error.status === 401) {
           router.replace("/admin/login");

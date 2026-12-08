@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CloudinaryImage } from "@/components/ui/cloudinary-image";
-import { Rating } from "@/components/ui/rating";
+import { Rating, TOP_RATED_FROM } from "@/components/ui/rating";
 import type { ProductCard as ProductCardData } from "@/types/public";
 import { OfferLink, type ClickContext } from "./buy-buttons";
 
@@ -14,6 +14,9 @@ export function ProductCard({ product, context, note, priority = false }: {
   note?: string | null;
   priority?: boolean;
 }) {
+  // An editor's note wins; otherwise the highest scores get a badge of their own.
+  const badge = note || (product.rating !== null && product.rating >= TOP_RATED_FROM ? "Top rated" : null);
+
   return (
     <article className="group relative flex h-full flex-col">
       <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-beige">
@@ -26,8 +29,8 @@ export function ProductCard({ product, context, note, priority = false }: {
             className="transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transition-none"
           />
         )}
-        {note && (
-          <span className="absolute top-3 left-3 rounded-full bg-ivory/95 px-3 py-1 text-xs font-medium">{note}</span>
+        {badge && (
+          <span className="absolute top-3 left-3 rounded-full bg-ivory/95 px-3 py-1 text-xs font-medium">{badge}</span>
         )}
       </div>
       <div className="mt-4 flex flex-1 flex-col">

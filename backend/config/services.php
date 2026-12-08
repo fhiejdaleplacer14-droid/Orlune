@@ -41,6 +41,17 @@ return [
         'max_bytes' => 10 * 1024 * 1024,
     ],
 
+    // The Next.js site's cache-refresh endpoint (frontend/src/app/api/revalidate/route.ts). Empty = no refresh calls.
+    'frontend' => [
+        'revalidate_url' => env('FRONTEND_REVALIDATE_URL'),
+        'revalidate_secret' => env('REVALIDATE_SECRET'),
+    ],
+
+    // Day boundaries for analytics reports (the owner is in the Philippines).
+    'reporting' => [
+        'timezone' => env('REPORTING_TIMEZONE', 'Asia/Manila'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Public\CollectionController;
 use App\Http\Controllers\Api\V1\Public\ContactController;
 use App\Http\Controllers\Api\V1\Public\HealthController;
 use App\Http\Controllers\Api\V1\Public\HomeController;
+use App\Http\Controllers\Api\V1\Public\PageViewController;
 use App\Http\Controllers\Api\V1\Public\ProductController;
 use App\Http\Controllers\Api\V1\Public\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -42,11 +43,12 @@ Route::middleware('throttle:public-api')->group(function () {
 });
 
 /*
-| The only public writes. Both are anonymous and store no IP address. They run without Sanctum's
+| The only public writes. All are anonymous and store no IP address. They run without Sanctum's
 | stateful layer: no session or CSRF cookie is given to visitors (a beacon can't send a CSRF header,
-| and neither endpoint acts for a signed-in user).
+| and no endpoint here acts for a signed-in user).
 */
 Route::withoutMiddleware(EnsureFrontendRequestsAreStateful::class)->group(function () {
+    Route::post('page-views', PageViewController::class)->middleware('throttle:page-views')->name('page-views.store');
     Route::post('affiliate-clicks', AffiliateClickController::class)->middleware('throttle:affiliate-clicks')->name('affiliate-clicks.store');
     Route::post('contact', ContactController::class)->middleware('throttle:contact')->name('contact.store');
 });

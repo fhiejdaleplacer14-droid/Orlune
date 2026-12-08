@@ -64,6 +64,19 @@ class ProductApiTest extends TestCase
             ->assertJsonPath('data.0.slug', $busy->slug);
     }
 
+    public function test_top_rated_sort_puts_the_best_scores_first_and_unrated_last(): void
+    {
+        $unrated = Product::factory()->published()->create(['rating' => null]);
+        $good = Product::factory()->published()->create(['rating' => 7]);
+        $best = Product::factory()->published()->create(['rating' => 10]);
+
+        $this->getJson('/api/v1/products?sort=top_rated')
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', $best->slug)
+            ->assertJsonPath('data.1.slug', $good->slug)
+            ->assertJsonPath('data.2.slug', $unrated->slug);
+    }
+
     public function test_invalid_query_parameters_are_rejected(): void
     {
         $this->getJson('/api/v1/products?per_page=500&sort=price&category=DROP%20TABLE')

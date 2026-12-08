@@ -75,7 +75,11 @@ export function ExploreFilters({ query, categories, brands }: {
         label="Sort by"
         value={query.sort}
         all={query.q ? "Best match" : "Newest"}
-        options={query.q ? [{ label: "Newest", value: "newest" }, { label: "Most popular", value: "popular" }] : [{ label: "Most popular", value: "popular" }]}
+        options={[
+          ...(query.q ? [{ label: "Newest", value: "newest" }] : []),
+          { label: "Top rated", value: "top_rated" },
+          { label: "Most popular", value: "popular" },
+        ]}
         onChange={apply}
         className="col-span-2 md:col-span-1"
       />

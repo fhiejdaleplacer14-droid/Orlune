@@ -12,6 +12,7 @@ A premium, editorial product discovery and affiliate platform. Visitors browse c
 - Phase 2 (Database & Backend Foundation): complete, see [report](docs/phases/phase-2-database-backend.md)
 - Phase 3 (Admin Authentication & Management): complete, see [report](docs/phases/phase-3-admin.md)
 - Phase 4 (Public Website): complete, see [report](docs/phases/phase-4-public.md)
+- Phase 5 (Content Management & Affiliate Tracking): complete, see [report](docs/phases/phase-5-content.md)
 
 ## Quick Start
 

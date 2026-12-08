@@ -42,7 +42,7 @@ export interface RelatedCollection {
   related: { collections: CollectionCard[] };
 }
 
-export type ProductSort = "newest" | "popular";
+export type ProductSort = "newest" | "popular" | "top_rated";
 
 export interface ProductQuery {
   q?: string;

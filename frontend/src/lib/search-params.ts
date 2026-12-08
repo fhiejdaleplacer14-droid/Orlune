@@ -4,7 +4,7 @@ import { ARTICLE_TYPES, type ArticleType } from "@/types/public";
 export type RawSearchParams = Record<string, string | string[] | undefined>;
 
 const SLUG = /^[a-z0-9-]{1,255}$/;
-const SORTS: ProductSort[] = ["newest", "popular"];
+const SORTS: ProductSort[] = ["newest", "popular", "top_rated"];
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;

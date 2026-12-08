@@ -40,6 +40,9 @@ services:
       DB_USERNAME: ${DB_USERNAME:-orlune}
       DB_PASSWORD: ${DB_PASSWORD}
       FRONTEND_URL: http://localhost:${FRONTEND_PORT:-3000}
+      # Admin saves ask the Next.js site to refresh its cached pages (Phase 5).
+      FRONTEND_REVALIDATE_URL: http://frontend:3000/api/revalidate
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:
@@ -63,6 +66,8 @@ services:
       NEXT_PUBLIC_API_URL: http://localhost:${BACKEND_PORT:-8000}/api/v1
       # Used by server-side rendering inside the Docker network
       API_INTERNAL_URL: http://backend:8000/api/v1
+      # Checked by /api/revalidate; the backend sends the same value.
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-}
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     volumes:

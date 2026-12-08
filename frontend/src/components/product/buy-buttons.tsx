@@ -2,6 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import type { MouseEvent } from "react";
+import { isStaffBrowser } from "@/lib/staff";
 import type { CardOffer, Offer } from "@/types/public";
 
 export type ClickSource = "product" | "article" | "collection" | "home" | "explore" | "category" | "brand";
@@ -20,6 +21,8 @@ export interface ClickContext {
 export function recordClick(offer: Pick<CardOffer, "id">, { source, article }: ClickContext): void {
   const api = process.env.NEXT_PUBLIC_API_URL;
   if (!api || typeof navigator === "undefined" || typeof navigator.sendBeacon !== "function") return;
+  // Signed-in staff browsers are not counted (see lib/staff.ts).
+  if (isStaffBrowser()) return;
 
   const body = new URLSearchParams({ offer_id: String(offer.id), source });
   if (article) body.set("article", article);

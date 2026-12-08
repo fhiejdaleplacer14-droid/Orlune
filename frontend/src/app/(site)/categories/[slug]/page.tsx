@@ -45,8 +45,9 @@ async function Category({ params, searchParams }: Pick<Props, "params" | "search
       <div className="mt-6">
         <PageHeader eyebrow="Category" title={category.name} description={category.description} />
       </div>
+      {/* Best-rated first, so a category opens on the pieces we rate highest. */}
       <Suspense key={page ?? 1} fallback={<ProductListingSkeleton />}>
-        <ProductListing query={{ category: slug, page }} path={`/categories/${slug}`} context={{ source: "category" }} linkParams={{}} />
+        <ProductListing query={{ category: slug, page, sort: "top_rated" }} path={`/categories/${slug}`} context={{ source: "category" }} linkParams={{}} />
       </Suspense>
     </>
   );

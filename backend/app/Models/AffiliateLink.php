@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ActiveStatus;
+use App\Models\Concerns\RecordsAdminChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['product_id', 'affiliate_program_id', 'destination_url', 'tracking_label', 'is_primary', 'status'])]
 class AffiliateLink extends Model
 {
-    use HasFactory;
+    use HasFactory, RecordsAdminChanges;
 
     protected function casts(): array
     {
@@ -20,6 +21,11 @@ class AffiliateLink extends Model
             'is_primary' => 'boolean',
             'status' => ActiveStatus::class,
         ];
+    }
+
+    public function activityLabel(): string
+    {
+        return 'Link to '.(parse_url($this->destination_url, PHP_URL_HOST) ?: $this->destination_url);
     }
 
     /** Active link whose program and merchant are also active. */

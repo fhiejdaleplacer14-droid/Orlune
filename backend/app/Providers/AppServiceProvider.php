@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\PublicSiteCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\PendingRequest;
@@ -19,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // One per request, so many admin changes in one request trigger a single site refresh.
+        $this->app->scoped(PublicSiteCache::class);
     }
 
     public function boot(): void
@@ -34,6 +36,8 @@ class AppServiceProvider extends ServiceProvider
         // Admin areas. Editors manage the catalog; only admins touch affiliate money flows.
         Gate::define('manage-catalog', fn (User $user): bool => in_array($user->role, [UserRole::Admin, UserRole::Editor], true));
         Gate::define('manage-affiliates', fn (User $user): bool => $user->isAdmin());
+        // Site-wide settings and visitor messages: admins only.
+        Gate::define('manage-site', fn (User $user): bool => $user->isAdmin());
 
         // Cloudinary API client: short timeouts so an outage can't hang admin requests.
         Http::macro('cloudinary', fn (): PendingRequest => Http::baseUrl('https://api.cloudinary.com/v1_1/'.config('services.cloudinary.cloud_name'))
@@ -44,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
         // Public read API: generous for people, limiting for scrapers.
         RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
         RateLimiter::for('affiliate-clicks', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('page-views', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
         RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
         // Login: per account and address, so one network can't lock out an account and guessing stays slow.

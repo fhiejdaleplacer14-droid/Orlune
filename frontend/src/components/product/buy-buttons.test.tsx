@@ -22,6 +22,7 @@ describe("BuyButtons", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     sendBeacon.mockClear();
+    localStorage.clear();
   });
 
   it("links straight to the store, undisguised, in a new tab", () => {
@@ -55,6 +56,14 @@ describe("BuyButtons", () => {
     const [url, body] = sendBeacon.mock.calls[0] as unknown as [string, URLSearchParams];
     expect(url).toBe("http://api.test/api/v1/affiliate-clicks");
     expect(Object.fromEntries(body)).toEqual({ offer_id: "7", source: "article", article: "best-desk-lamps" });
+  });
+
+  it("does not count clicks from a browser that signed in to the admin", () => {
+    localStorage.setItem("orlune:staff", "1");
+    render(<BuyButtons offers={[amazon]} context={{ source: "product" }} />);
+
+    fireEvent.click(screen.getByRole("link"));
+    expect(sendBeacon).not.toHaveBeenCalled();
   });
 
   it("still works as a plain link when counting is not possible", () => {

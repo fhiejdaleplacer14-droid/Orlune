@@ -34,6 +34,8 @@ class DashboardTest extends TestCase
                 'articles' => 2,
                 'categories' => 1,
                 'affiliate_clicks' => 4,
+                'page_views_30_days' => 0,
+                'unread_messages' => 0,
             ])
             ->assertJsonPath('data.most_clicked_products.period_days', 30)
             ->assertJsonPath('data.most_clicked_products.items', [

@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 class SettingsController extends Controller
 {
     /** Settings the public site may read. Anything not listed here stays private. */
-    public const PUBLIC_KEYS = ['site_name', 'tagline', 'affiliate_disclosure', 'amazon_associates_disclosure', 'social_links'];
+    public const PUBLIC_KEYS = ['site_name', 'tagline', 'contact_email', 'default_seo', 'affiliate_disclosure', 'amazon_associates_disclosure', 'social_links'];
 
     public function __invoke(): JsonResponse
     {

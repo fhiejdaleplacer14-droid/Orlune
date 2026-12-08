@@ -144,3 +144,10 @@ export function FormActions({
 export function nullable(value: string): string | null {
   return value.trim() === "" ? null : value;
 }
+
+/** ISO timestamp → value for <input type="datetime-local"> in the browser's time zone. */
+export function toLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}

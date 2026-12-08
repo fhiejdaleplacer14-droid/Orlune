@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ContactForm } from "@/components/contact/contact-form";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
+import { getSettings } from "@/lib/api/public";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -22,9 +24,29 @@ export default function ContactPage() {
           <p className="mt-6 text-sm leading-relaxed text-muted">
             We use your details only to reply. See our <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
           </p>
+          <Suspense fallback={null}>
+            <ContactEmail />
+          </Suspense>
         </div>
         <ContactForm />
       </div>
     </PageContainer>
+  );
+}
+
+/** The address from Settings, for people who prefer their own email app. */
+async function ContactEmail() {
+  const settings = await getSettings();
+  const email = settings.status === "ok" ? settings.data.contact_email : null;
+  if (!email) return null;
+
+  return (
+    <p className="mt-3 text-sm leading-relaxed text-muted">
+      Prefer email? Write to{" "}
+      <a href={`mailto:${email}`} className="text-charcoal underline underline-offset-2">
+        {email}
+      </a>
+      .
+    </p>
   );
 }

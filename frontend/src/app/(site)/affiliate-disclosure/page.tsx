@@ -40,7 +40,7 @@ export default function AffiliateDisclosurePage() {
       <ul>
         <li>If you buy something after clicking one of our links, the store may pay us a commission.</li>
         <li>You pay the same price. The commission comes from the store, not from you.</li>
-        <li>Buttons such as “View on Amazon” are affiliate links. They take you straight to the store’s own page.</li>
+        <li>Buttons such as “Check on Amazon” are affiliate links. They take you straight to the store’s own page.</li>
       </ul>
 
       <h2>Our editorial promise</h2>

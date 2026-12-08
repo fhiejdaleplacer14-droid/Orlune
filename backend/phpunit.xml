@@ -34,6 +34,9 @@
         <server name="DB_CONNECTION" value="pgsql"/>
         <server name="DB_DATABASE" value="orlune_testing"/>
         <server name="DB_URL" value=""/>
+        <!-- Tests never call the real Next.js site; refresh tests set these through config(). -->
+        <server name="FRONTEND_REVALIDATE_URL" value=""/>
+        <server name="REVALIDATE_SECRET" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

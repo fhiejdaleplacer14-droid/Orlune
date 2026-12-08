@@ -14,7 +14,7 @@ export default function CookiesPage() {
       eyebrow="Legal"
       title="Cookies & Tracking"
       updated={LEGAL_UPDATED}
-      intro="Short version: we don’t set cookies on visitors, and there are no analytics or advertising trackers on this site."
+      intro="Short version: we don’t set cookies on visitors, and there are no third-party analytics or advertising trackers on this site."
     >
       <h2>Cookies</h2>
       <p>
@@ -23,6 +23,12 @@ export default function CookiesPage() {
       </p>
 
       <h2>What we count</h2>
+      <p>
+        When you open a page, your browser sends us an anonymous note that the page was viewed. We add it to a daily total
+        for that page, with the name of the website that sent you (such as pinterest.com) for the first page you open in a
+        tab. To know it’s the first page, we keep a small marker in your browser’s storage for that tab only; it is never
+        sent to us and is cleared when you close the tab.
+      </p>
       <p>
         When you click a store button, your browser sends us a small, anonymous note that the click happened: which product
         and store link, the type of page, the article (if any), the time, and the name of the website that sent you (such as

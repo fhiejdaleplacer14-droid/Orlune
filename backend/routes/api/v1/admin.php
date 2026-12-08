@@ -2,13 +2,19 @@
 
 use App\Http\Controllers\Api\V1\Admin\AffiliateLinkController;
 use App\Http\Controllers\Api\V1\Admin\AffiliateProgramController;
+use App\Http\Controllers\Api\V1\Admin\AnalyticsController;
+use App\Http\Controllers\Api\V1\Admin\ArticleController;
 use App\Http\Controllers\Api\V1\Admin\AuthController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController;
+use App\Http\Controllers\Api\V1\Admin\CollectionController;
+use App\Http\Controllers\Api\V1\Admin\ContactMessageController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\MediaController;
 use App\Http\Controllers\Api\V1\Admin\MerchantController;
 use App\Http\Controllers\Api\V1\Admin\ProductController;
+use App\Http\Controllers\Api\V1\Admin\SettingsController;
+use App\Http\Controllers\Api\V1\Admin\TagController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,6 +40,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             Route::post('media/signature', [MediaController::class, 'signature'])->name('media.signature');
             Route::apiResource('media', MediaController::class)->parameters(['media' => 'media']);
+
+            Route::get('articles/{article}/preview', [ArticleController::class, 'preview'])->name('articles.preview');
+            Route::apiResource('articles', ArticleController::class);
+            Route::apiResource('collections', CollectionController::class);
+            Route::apiResource('tags', TagController::class);
+
+            Route::get('analytics', AnalyticsController::class)->name('analytics');
+        });
+
+        // Admins only: site-wide settings and visitors' messages.
+        Route::middleware('can:manage-site')->group(function () {
+            Route::get('settings', [SettingsController::class, 'show'])->name('settings.show');
+            Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+            Route::apiResource('contact-messages', ContactMessageController::class)->except('store');
         });
 
         // Admins only: where outbound money flows.

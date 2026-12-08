@@ -10,7 +10,7 @@ import { useAdminQuery } from "@/lib/admin/use-admin-query";
 import { AffiliateLinksPanel } from "./affiliate-links";
 import { useAdminSession } from "./admin-session";
 import { ImageChooser, Thumbnail } from "./image-field";
-import { Cell, FormActions, LoadRecord, ResourceTable, nullable, useDelete, useSave } from "./resource";
+import { Cell, FormActions, LoadRecord, ResourceTable, nullable, toLocalInput, useDelete, useSave } from "./resource";
 import { Badge, Button, ConfirmButton, EmptyState, Field, LinkButton, Notice, PageHeader, Section, Select, TextArea, TextInput } from "./ui";
 
 const statusFilters: { value: "" | PublishStatus; label: string }[] = [
@@ -114,13 +114,6 @@ type SpecRow = Specification & { key: string };
 type TextRow = { key: string; text: string };
 
 const rowKey = () => crypto.randomUUID();
-
-/** ISO timestamp → value for <input type="datetime-local"> in the browser's time zone. */
-function toLocalInput(iso: string | null): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
 
 export function ProductForm({ product }: { product?: Product }) {
   const router = useRouter();

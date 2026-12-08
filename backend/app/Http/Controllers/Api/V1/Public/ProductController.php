@@ -27,6 +27,7 @@ class ProductController extends Controller
         // A search query is ranked by relevance unless a sort is explicitly requested.
         match ($filters['sort'] ?? (isset($filters['q']) ? 'relevance' : 'newest')) {
             'popular' => $query->popular(),
+            'top_rated' => $query->topRated(),
             'newest' => $query->latest('published_at'),
             'relevance' => null,
         };

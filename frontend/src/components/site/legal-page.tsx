@@ -28,4 +28,4 @@ export function LegalPage({ eyebrow, title, updated, intro, children }: {
   );
 }
 
-export const LEGAL_UPDATED = "2026-12-07";
+export const LEGAL_UPDATED = "2026-12-08";

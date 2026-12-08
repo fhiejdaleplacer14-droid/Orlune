@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Enums\ArticleStatus;
 use App\Enums\ArticleType;
 use App\Models\Concerns\Publishable;
+use App\Models\Concerns\RecordsAdminChanges;
 use App\Models\Concerns\Searchable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id', 'category_id', 'type', 'title', 'slug', 'excerpt', 'content', 'cover_media_id',
@@ -18,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 ])]
 class Article extends Model
 {
-    use HasFactory, Publishable, Searchable;
+    use HasFactory, Publishable, RecordsAdminChanges, Searchable;
 
     public const WORDS_PER_MINUTE = 200;
 
@@ -93,5 +95,11 @@ class Article extends Model
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'article_tags');
+    }
+
+    /** @return HasMany<AffiliateClick, $this> */
+    public function affiliateClicks(): HasMany
+    {
+        return $this->hasMany(AffiliateClick::class);
     }
 }

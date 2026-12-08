@@ -7,7 +7,7 @@ use App\Http\Requests\Public\RecordAffiliateClickRequest;
 use App\Models\AffiliateClick;
 use App\Models\AffiliateLink;
 use App\Models\Article;
-use Illuminate\Http\Request;
+use App\Support\AutomatedTraffic;
 use Illuminate\Http\Response;
 
 /**
@@ -16,11 +16,9 @@ use Illuminate\Http\Response;
  */
 class AffiliateClickController extends Controller
 {
-    private const BOT_PATTERN = '/bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse/i';
-
     public function __invoke(RecordAffiliateClickRequest $request): Response
     {
-        if ($this->isAutomated($request)) {
+        if (AutomatedTraffic::detect($request)) {
             return response()->noContent();
         }
 
@@ -37,25 +35,10 @@ class AffiliateClickController extends Controller
                 ? Article::query()->published()->where('slug', $request->string('article'))->value('id')
                 : null,
             'clicked_at' => now(),
-            'referrer_host' => $this->referrerHost($request->string('referrer')->toString()),
+            'referrer_host' => AutomatedTraffic::referrerHost($request->string('referrer')->toString()),
             'source' => $request->string('source')->toString(),
         ]);
 
         return response()->noContent();
-    }
-
-    private function isAutomated(Request $request): bool
-    {
-        $agent = (string) $request->userAgent();
-
-        return $agent === '' || preg_match(self::BOT_PATTERN, $agent) === 1;
-    }
-
-    /** Only the host of the page that sent the visitor to ORLUNE (e.g. "www.pinterest.com"), never the full URL. */
-    private function referrerHost(string $referrer): ?string
-    {
-        $host = parse_url($referrer, PHP_URL_HOST);
-
-        return is_string($host) && $host !== '' ? mb_substr(mb_strtolower($host), 0, 255) : null;
     }
 }

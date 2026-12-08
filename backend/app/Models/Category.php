@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CategoryStatus;
+use App\Models\Concerns\RecordsAdminChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'slug', 'description', 'image_media_id', 'status', 'meta_title', 'meta_description'])]
 class Category extends Model
 {
-    use HasFactory;
+    use HasFactory, RecordsAdminChanges;
 
     protected function casts(): array
     {

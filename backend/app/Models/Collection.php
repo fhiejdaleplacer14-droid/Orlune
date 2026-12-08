@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PublishStatus;
 use App\Models\Concerns\Publishable;
+use App\Models\Concerns\RecordsAdminChanges;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['name', 'slug', 'description', 'cover_media_id', 'meta_title', 'meta_description', 'status', 'published_at'])]
 class Collection extends Model
 {
-    use HasFactory, Publishable;
+    use HasFactory, Publishable, RecordsAdminChanges;
 
     protected function casts(): array
     {
