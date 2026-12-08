@@ -1,6 +1,6 @@
 # Phase 4 — Public Website: Plan
 
-- **Status:** Approved 2026-12-07, in progress
+- **Status:** Approved 2026-12-07, complete 2026-12-08
 - **Branch:** `phase/4-public`
 - **Brief:** [00-project-brief.md](../00-project-brief.md) §4.A (public pages) and §12 Phase 4
 
@@ -250,17 +250,19 @@ The riskiest work goes first. Each step ends with its named check passing. Sizes
 
 ## Progress
 
+All steps done (2026-12-08). Full results: [phase-4-public.md](phase-4-public.md).
+
 | Step | Status |
 |---|---|
 | 1.1 Data layer | Done. Builds with no API and with the real API; request tests |
-| 1.2 Shell + settings | Done. Settings API tested. Browser pass (375/1280, keyboard) pending |
+| 1.2 Shell + settings | Done. Settings API tested. Checked at 390px and 1280px; skip link, navigation and the mobile menu work by keyboard |
 | 2.1 Building blocks | Done. Component tests |
-| 2.2 Explore | Done. Every filter combination checked in server HTML. Browser pass (back button) pending |
-| 2.3 Product page | Done. Checked in server HTML. Browser pass pending |
-| 2.4 Buy buttons | Done. Backend and component tests; beacon from the site origin sets no cookies. Live click in a browser pending |
-| 3.1–3.3 Categories, brands, collections | Done. Checked in server HTML |
-| 4.1–4.2 Blog, article | Done. Heading-anchor tests; filters checked in server HTML |
-| 5 Homepage | Done. Checked in server HTML. Browser pass at 375/768/1280 pending |
+| 2.2 Explore | Done. Filters checked in server HTML and in the browser; the back button restores each earlier filter state |
+| 2.3 Product page | Done. Checked in the browser at 390px and 1280px, including the mobile sticky buy bar |
+| 2.4 Buy buttons | Done. Backend and component tests. A live click opened the store URL in a new tab and recorded one click with its source article |
+| 3.1–3.3 Categories, brands, collections | Done. Checked in server HTML and the browser |
+| 4.1–4.2 Blog, article | Done. Heading-anchor tests; "Shop this post" checked in the browser |
+| 5 Homepage | Done. Checked in the browser at 390px and 1280px |
 | 6.1 About + legal | Done. Drafts for the owner to review |
-| 6.2 Contact | Done. Backend and form tests. Live submission in a browser pending |
-| 7 Verify + docs | Link crawl: 101 pages, 0 broken. Tests, tsc, eslint and both builds pass. Docs updated. Browser pass and phase report pending |
+| 6.2 Contact | Done. Backend and form tests. A keyboard-only submission was saved; `contact_messages` is applied to production |
+| 7 Verify + docs | Done. Link crawl: 101 pages, 0 broken. Focus rings on every focusable element (257) of 5 key pages. Tests, tsc, eslint and both builds pass. Report written |
