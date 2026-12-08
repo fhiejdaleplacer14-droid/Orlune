@@ -41,10 +41,7 @@ class ProductController extends Controller
         $product = Product::query()
             ->published()
             ->where('slug', $slug)
-            ->with([
-                ...Product::CARD_RELATIONS,
-                'affiliateLinks' => fn ($q) => $q->usable()->with('affiliateProgram.merchant'),
-            ])
+            ->with(Product::CARD_RELATIONS)
             ->firstOrFail();
 
         return ProductResource::make($product)->additional(['related' => [

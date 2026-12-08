@@ -43,6 +43,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Public read API: generous for people, limiting for scrapers.
         RateLimiter::for('public-api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+        RateLimiter::for('affiliate-clicks', fn (Request $request) => Limit::perMinute(30)->by($request->ip()));
+        RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
         // Login: per account and address, so one network can't lock out an account and guessing stays slow.
         RateLimiter::for('admin-login', fn (Request $request) => Limit::perMinute(5)->by(

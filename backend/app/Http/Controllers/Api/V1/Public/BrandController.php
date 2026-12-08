@@ -21,4 +21,17 @@ class BrandController extends Controller
                 ->get()
         );
     }
+
+    /** One brand, only while it has at least one published product. */
+    public function show(string $slug): BrandResource
+    {
+        return BrandResource::make(
+            Brand::query()
+                ->where('slug', $slug)
+                ->whereHas('products', fn ($q) => $q->published())
+                ->with('logo')
+                ->withCount(['products' => fn ($q) => $q->published()])
+                ->firstOrFail()
+        );
+    }
 }

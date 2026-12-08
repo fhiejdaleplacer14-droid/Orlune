@@ -10,10 +10,3 @@ export interface ApiErrorBody {
   errors?: Record<string, string[]>;
 }
 
-export interface HealthStatus {
-  status: "ok" | "degraded";
-  api_version: string;
-  services: {
-    database: "ok" | "unavailable";
-  };
-}

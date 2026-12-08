@@ -37,7 +37,7 @@ class Product extends Model
     }
 
     /** Relations needed to render a product card. */
-    public const CARD_RELATIONS = ['category', 'brand', 'images.media'];
+    public const CARD_RELATIONS = ['category', 'brand', 'images.media', 'usableAffiliateLinks'];
 
     /** Window used for "editorial popularity" (outbound clicks). */
     public const POPULARITY_DAYS = 30;
@@ -90,6 +90,21 @@ class Product extends Model
     public function affiliateLinks(): HasMany
     {
         return $this->hasMany(AffiliateLink::class);
+    }
+
+    /**
+     * Links visitors may follow (link, program and merchant all active), primary first.
+     * Cards show the first one; the product page shows them all.
+     *
+     * @return HasMany<AffiliateLink, $this>
+     */
+    public function usableAffiliateLinks(): HasMany
+    {
+        return $this->hasMany(AffiliateLink::class)
+            ->usable()
+            ->with('affiliateProgram.merchant')
+            ->orderByDesc('is_primary')
+            ->orderBy('id');
     }
 
     /** @return HasOne<AffiliateLink, $this> */

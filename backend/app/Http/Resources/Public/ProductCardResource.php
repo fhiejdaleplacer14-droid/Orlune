@@ -21,6 +21,12 @@ class ProductCardResource extends JsonResource
             'brand' => CategorySummaryResource::make($this->whenLoaded('brand')),
             'image' => $image?->media ? MediaResource::make($image->media)->withAlt($image->alt_text) : null,
             'published_at' => $this->published_at?->toIso8601String(),
+            // The main store link, so a card can show its own buy button (null when there is none).
+            'offer' => $this->whenLoaded('usableAffiliateLinks', fn () => ($link = $this->usableAffiliateLinks->first()) ? [
+                'id' => $link->id,
+                'merchant' => $link->affiliateProgram->merchant->name,
+                'url' => $link->destination_url,
+            ] : null),
         ];
     }
 }

@@ -11,6 +11,7 @@ A premium, editorial product discovery and affiliate platform. Visitors browse c
 - Phase 1 (Project Foundation): complete, see [report](docs/phases/phase-1-foundation.md)
 - Phase 2 (Database & Backend Foundation): complete, see [report](docs/phases/phase-2-database-backend.md)
 - Phase 3 (Admin Authentication & Management): complete, see [report](docs/phases/phase-3-admin.md)
+- Phase 4 (Public Website): built, awaiting review, see [plan and progress](docs/phases/phase-4-plan.md)
 
 ## Quick Start
 
@@ -39,11 +40,11 @@ docker compose exec backend php artisan migrate --seed
 
 The first `docker compose up` installs PHP dependencies into a Docker volume, so the API takes a minute to respond the first time.
 
-The homepage shows a live status panel confirming the frontend reaches Laravel and Laravel reaches PostgreSQL.
+The public site lives at http://localhost:3000 (home, explore, products, categories, brands, collections, blog, about, contact and legal pages). If the API is down, pages show a calm "temporarily unavailable" message instead of failing, and the site still builds without an API (the Netlify case).
 
 Image uploads in the admin need Cloudinary keys: set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `backend/.env`. Without them the admin works, but uploading returns "Image uploads are not set up yet".
 
-The frontend dev server runs Turbopack, which does not see file changes through the Docker bind mount on Windows. After editing frontend files, run `docker compose restart frontend`.
+The frontend dev server runs Turbopack, which does not see file changes through the Docker bind mount on Windows. After editing frontend files, or adding a new page, run `docker compose restart frontend`.
 
 ### Common commands
 
@@ -54,6 +55,7 @@ The frontend dev server runs Turbopack, which does not see file changes through 
 | `make test-backend` | Run Laravel tests |
 | `make artisan c="route:list"` | Any artisan command |
 | `make npm c="run lint"` | Any npm command in the frontend container |
+| `cd frontend && npm test` | Frontend unit and component tests (Vitest), run on the host |
 
 Without `make` (Windows), run the `docker compose ...` command shown in the [Makefile](Makefile).
 

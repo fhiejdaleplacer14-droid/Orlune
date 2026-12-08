@@ -25,8 +25,8 @@ class ProductFactory extends Factory
             'description' => fake()->paragraphs(3, true),
             'editorial_review' => fake()->paragraphs(2, true),
             'specifications' => [
-                ['label' => 'Material', 'value' => fake()->randomElement(['Linen', 'Oak', 'Ceramic', 'Steel'])],
-                ['label' => 'Dimensions', 'value' => fake()->numberBetween(10, 60).' × '.fake()->numberBetween(10, 60).' cm'],
+                ['label' => 'Material', 'value' => fake()->randomElement(['Linen', 'Cotton', 'Merino wool', 'Leather', 'Recycled polyester'])],
+                ['label' => 'Care', 'value' => fake()->randomElement(['Machine wash cold', 'Hand wash', 'Dry clean only', 'Wipe clean'])],
             ],
             'pros' => [fake()->sentence(5), fake()->sentence(6)],
             'cons' => [fake()->sentence(5)],

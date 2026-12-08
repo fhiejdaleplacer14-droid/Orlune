@@ -71,21 +71,21 @@ class ProductApiTest extends TestCase
             ->assertJsonValidationErrors(['per_page', 'sort', 'category']);
     }
 
-    public function test_detail_returns_full_product_without_exposing_affiliate_urls_or_internal_fields(): void
+    public function test_detail_returns_full_product_with_transparent_offer_links_but_no_internal_fields(): void
     {
         $product = Product::factory()->published()->create();
         ProductImage::factory()->create(['product_id' => $product->id]);
-        AffiliateLink::factory()->primary()->create(['product_id' => $product->id]);
+        $link = AffiliateLink::factory()->primary()->create(['product_id' => $product->id]);
 
         $response = $this->getJson("/api/v1/products/{$product->slug}")
             ->assertOk()
             ->assertJsonStructure(['data' => [
                 'name', 'slug', 'description', 'editorial_review', 'specifications', 'pros', 'cons',
-                'images' => [['public_id', 'url', 'alt']], 'offers' => [['id', 'merchant', 'is_primary', 'disclosure']], 'seo',
-            ], 'related' => ['products', 'articles']]);
+                'images' => [['public_id', 'url', 'alt']], 'offers' => [['id', 'merchant', 'url', 'is_primary', 'disclosure']], 'seo',
+            ], 'related' => ['products', 'articles']])
+            ->assertJsonPath('data.offers.0.url', $link->destination_url);
 
         $json = $response->getContent();
-        $this->assertStringNotContainsString('shop.example', $json);
         $this->assertStringNotContainsString('search_vector', $json);
         $this->assertStringNotContainsString('tracking_configuration', $json);
         $this->assertStringNotContainsString('"status"', $json);
@@ -104,6 +104,23 @@ class ProductApiTest extends TestCase
         $this->getJson("/api/v1/products/{$product->slug}")
             ->assertJsonCount(1, 'data.offers')
             ->assertJsonPath('data.offers.0.id', $active->id);
+    }
+
+    public function test_cards_carry_the_primary_usable_offer_so_lists_can_show_a_buy_button(): void
+    {
+        $withOffers = Product::factory()->published()->create(['published_at' => now()->subDay()]);
+        AffiliateLink::factory()->create(['product_id' => $withOffers->id]);
+        $primary = AffiliateLink::factory()->primary()->create(['product_id' => $withOffers->id]);
+
+        $onlyInactive = Product::factory()->published()->create(['published_at' => now()->subDays(2)]);
+        AffiliateLink::factory()->primary()->inactive()->create(['product_id' => $onlyInactive->id]);
+
+        $this->getJson('/api/v1/products?sort=newest')
+            ->assertOk()
+            ->assertJsonPath('data.0.offer.id', $primary->id)
+            ->assertJsonPath('data.0.offer.url', $primary->destination_url)
+            ->assertJsonPath('data.0.offer.merchant', $primary->affiliateProgram->merchant->name)
+            ->assertJsonPath('data.1.offer', null);
     }
 
     public function test_related_products_never_include_unpublished_products(): void

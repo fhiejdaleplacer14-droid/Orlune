@@ -91,11 +91,13 @@ All public endpoints except `/health` are rate limited to **120 requests/minute 
 | `per_page` | 1–48 | Default 24 |
 | `page` | ≥ 1 | |
 
-Product card: `name, slug, short_description, rating, category{name,slug}, brand{name,slug}, image, published_at`.
+Product card: `name, slug, short_description, rating, category{name,slug}, brand{name,slug}, image, offer, published_at`.
+
+`offer`: `{id, merchant, url}` for the product's primary usable affiliate link (the first by `is_primary`, then id), or `null` when none is usable. The site uses it for the "Check on {merchant}" button on cards.
 
 `GET /products/{slug}` returns the card fields plus `description, editorial_review, specifications[{label,value}], pros[], cons[], images[], offers[], seo{title,description}`, and `related.products` (4, same category) and `related.articles` (3 that feature the product).
 
-`offers[]`: `{id, merchant, is_primary, disclosure}`. **Destination URLs are deliberately not included.** The outbound-click endpoint (Phase 5) records the click and returns the URL, so tracking can't be bypassed and links stay manageable server-side.
+`offers[]`: `{id, merchant, url, is_primary, disclosure}`. `url` is the real affiliate destination. The site links to it directly (a transparent link, as Amazon's link rules expect) and counts the click separately with `POST /affiliate-clicks`. This replaced the Phase 2 plan of hiding URLs behind a redirect (Phase 4 decision log).
 
 ### Categories & Brands
 
@@ -104,6 +106,11 @@ Product card: `name, slug, short_description, rating, category{name,slug}, brand
 | GET | `/categories` | Active categories, alphabetical, with `image`, `products_count`, `seo` |
 | GET | `/categories/{slug}` | One active category |
 | GET | `/brands` | Brands with visible products, with `logo`, `products_count` |
+| GET | `/brands/{slug}` | One brand with visible products (`404` if it has none) |
+
+### Settings
+
+`GET /settings` returns the public subset of site settings only: `site_name`, `tagline`, `affiliate_disclosure`, `amazon_associates_disclosure`, `social_links` (always an object). A missing setting is `null`, never absent.
 
 ### Articles
 
@@ -127,6 +134,34 @@ Article card: `title, slug, excerpt, type, cover, reading_time_minutes, author{n
 |---|---|---|
 | GET | `/collections` | Paginated (`per_page` 1–48, default 12), newest first, with `products_count` |
 | GET | `/collections/{slug}` | Collection with `products[]` in curated order, plus `related.collections` (3) |
+
+### Public writes
+
+The only two public writes. Both are anonymous and store no IP address. They run **without** Sanctum's stateful middleware, so they need no CSRF token and set no cookies.
+
+`POST /affiliate-clicks` counts a click on a buy button. The site sends it with `navigator.sendBeacon` as form data, which needs no CORS preflight.
+
+| Field | Rules |
+|---|---|
+| `offer_id` | required, an offer visitors can see (otherwise `404`) |
+| `source` | `product` \| `article` \| `collection` \| `home` \| `explore` \| `category` \| `brand` |
+| `article` | optional article slug; linked only if that article is published |
+| `referrer` | optional URL ≤ 2048; only its host is stored |
+
+Returns `204`. Requests from known crawlers (by user agent) also get `204` but are not counted. Rate limit: 30/minute per IP.
+
+`POST /contact` stores a contact-form message (admin inbox: Phase 5).
+
+| Field | Rules |
+|---|---|
+| `name` | required, ≤ 100 |
+| `email` | required, valid email, ≤ 254 |
+| `topic` | `general` \| `product_suggestion` \| `correction` \| `partnership` |
+| `message` | 10–5000 characters |
+| `website` | spam trap; must be empty |
+| `started_at` | required, when the form was opened (ms since epoch) |
+
+Returns `204`, or `422` with field errors. A filled spam trap or a form sent less than 3 seconds after opening also gets `204` but is not stored. Rate limit: 5/hour per IP (`429`).
 
 ## Admin Endpoints
 

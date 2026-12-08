@@ -5,7 +5,10 @@ namespace App\Http\Resources\Public;
 use App\Models\AffiliateLink;
 use Illuminate\Http\Request;
 
-/** Full product page. Affiliate destination URLs are NOT included: the click endpoint (Phase 5) returns them. */
+/**
+ * Full product page. Offers carry their real destination URL so buy links stay transparent
+ * (Amazon Associates rules); clicks are counted separately through POST /affiliate-clicks.
+ */
 class ProductResource extends ProductCardResource
 {
     public function toArray(Request $request): array
@@ -21,11 +24,11 @@ class ProductResource extends ProductCardResource
                 ->filter(fn ($img) => $img->media)
                 ->map(fn ($img) => MediaResource::make($img->media)->withAlt($img->alt_text))
                 ->values()),
-            'offers' => $this->whenLoaded('affiliateLinks', fn () => $this->affiliateLinks
-                ->sortByDesc('is_primary')
+            'offers' => $this->whenLoaded('usableAffiliateLinks', fn () => $this->usableAffiliateLinks
                 ->map(fn (AffiliateLink $link) => [
                     'id' => $link->id,
                     'merchant' => $link->affiliateProgram->merchant->name,
+                    'url' => $link->destination_url,
                     'is_primary' => $link->is_primary,
                     'disclosure' => $link->affiliateProgram->disclosure_text,
                 ])->values()),

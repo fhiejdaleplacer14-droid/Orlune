@@ -15,8 +15,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
-  description: siteConfig.tagline,
+  description: "Outfit ideas, styling guides and honest reviews of the clothing, shoes, bags and jewelry worth owning.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

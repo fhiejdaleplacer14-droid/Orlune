@@ -88,6 +88,20 @@ class ContentApiTest extends TestCase
         $this->getJson('/api/v1/brands')->assertJsonCount(1, 'data')->assertJsonPath('data.0.slug', $live->brand->slug);
     }
 
+    public function test_brand_page_counts_published_products_and_hides_brands_with_only_drafts(): void
+    {
+        $live = Product::factory()->published()->create();
+        Product::factory()->create(['brand_id' => $live->brand_id]);
+        $draftOnly = Product::factory()->create();
+
+        $this->getJson("/api/v1/brands/{$live->brand->slug}")
+            ->assertOk()
+            ->assertJsonPath('data.name', $live->brand->name)
+            ->assertJsonPath('data.products_count', 1);
+
+        $this->getJson("/api/v1/brands/{$draftOnly->brand->slug}")->assertNotFound();
+    }
+
     public function test_home_contains_only_published_content(): void
     {
         Product::factory()->published()->create();
