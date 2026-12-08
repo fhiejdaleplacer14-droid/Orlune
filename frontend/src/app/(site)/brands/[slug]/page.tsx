@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBrand } from "@/lib/api/public";
 import { parsePage } from "@/lib/search-params";
+import { pageMetadata } from "@/lib/metadata";
 
 type Props = PageProps<"/brands/[slug]">;
 
@@ -17,11 +18,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (result.status !== "ok") return { title: result.status === "not_found" ? "Brand not found" : "Brand" };
 
   const brand = result.data;
-  return {
+  return pageMetadata({
     title: brand.name,
-    description: brand.description ?? `Products from ${brand.name} recommended by ORLUNE.`,
-    alternates: { canonical: `/brands/${slug}` },
-  };
+    description: brand.description || `Products from ${brand.name} recommended by ORLUNE.`,
+    path: `/brands/${slug}`,
+  });
 }
 
 export default function BrandPage({ params, searchParams }: Props) {

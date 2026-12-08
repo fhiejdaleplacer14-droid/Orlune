@@ -87,3 +87,12 @@ To be decided in Phase 7.
 ### Unused Neon project
 
 A Neon project `ORLUNE` (`noisy-rice-89781125`, `aws-us-east-1`) was created by mistake before Supabase was chosen. It holds only the empty schema and is not used. Delete it from the Neon Console when convenient.
+
+## Launch settings from Phase 6
+
+Set these when the site goes live on its own domain (see [phase-6-seo-qa.md](phases/phase-6-seo-qa.md)):
+
+- **Frontend:** `NEXT_PUBLIC_SITE_URL=https://<domain>` and `NEXT_PUBLIC_ALLOW_INDEXING=true`. Until then robots.txt blocks every crawler and each page says `noindex`.
+- **Frontend:** add `Strict-Transport-Security` to `SECURITY_HEADERS` in `frontend/next.config.ts` once HTTPS works on the domain.
+- **Backend:** `APP_ENV=production` and `APP_DEBUG=false`. With `APP_ENV=production` the session cookie is HTTPS-only by default.
+- **After launch:** run PageSpeed Insights on the homepage, an article, a product and Explore for real phone-network timings, and submit `https://<domain>/sitemap.xml` in Google Search Console.

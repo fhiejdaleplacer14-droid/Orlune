@@ -5,8 +5,8 @@
   --color-ivory: #f7f5f0;
   --color-beige: #eeeae2;
   --color-charcoal: #252725;
-  --color-muted: #777872;
-  --color-olive: #777e68;
+  --color-muted: #686863; /* 4.67:1 on beige, 5.14:1 on ivory (WCAG AA) */
+  --color-olive: #656b58; /* 4.61:1 on beige, 5.08:1 on ivory (WCAG AA) */
   --color-line: #e5e1d9;
   --color-white: #ffffff;
 
@@ -18,6 +18,15 @@ body {
   background: var(--color-ivory);
   color: var(--color-charcoal);
   font-family: var(--font-sans);
+}
+
+/* One clear keyboard focus ring everywhere (olive: 5.1:1 on ivory, 3.6:1 on charcoal buttons).
+   In the base layer, so components that draw their own ring still win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 2px;
+  }
 }
 
 /* Section links land below the sticky header. */

@@ -13,6 +13,7 @@ A premium, editorial product discovery and affiliate platform. Visitors browse c
 - Phase 3 (Admin Authentication & Management): complete, see [report](docs/phases/phase-3-admin.md)
 - Phase 4 (Public Website): complete, see [report](docs/phases/phase-4-public.md)
 - Phase 5 (Content Management & Affiliate Tracking): complete, see [report](docs/phases/phase-5-content.md)
+- Phase 6 (SEO, Performance & Quality Assurance): complete, see [report](docs/phases/phase-6-seo-qa.md)
 
 ## Quick Start
 

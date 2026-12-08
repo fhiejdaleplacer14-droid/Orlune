@@ -7,12 +7,13 @@ import { CloudinaryImage } from "@/components/ui/cloudinary-image";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBrands } from "@/lib/api/public";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Brands",
   description: "The fashion labels behind the pieces ORLUNE recommends.",
-  alternates: { canonical: "/brands" },
-};
+  path: "/brands",
+});
 
 export default function BrandsPage() {
   return (

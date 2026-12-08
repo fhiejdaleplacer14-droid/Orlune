@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL_UPDATED, LegalPage } from "@/components/site/legal-page";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Cookies & Tracking",
   description: "ORLUNE sets no cookies on visitors and uses no tracking scripts. Here is what we do count, and what stores do.",
-  alternates: { canonical: "/cookies" },
-};
+  path: "/cookies",
+});
 
 export default function CookiesPage() {
   return (

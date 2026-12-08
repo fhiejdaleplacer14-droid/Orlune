@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArticleView } from "@/components/article/article-view";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Unavailable } from "@/components/site/unavailable";
 import { Skeleton } from "@/components/ui/skeleton";
+import { siteConfig } from "@/config/site";
 import { getArticle, getSettings } from "@/lib/api/public";
+import { articleSchema, breadcrumbSchema, itemListSchema } from "@/lib/structured-data";
+import { pageMetadata } from "@/lib/metadata";
 
 type Props = PageProps<"/blog/[slug]">;
 
@@ -13,8 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const result = await getArticle(slug);
   if (result.status !== "ok") return { title: result.status === "not_found" ? "Article not found" : "Article" };
 
-  const { seo } = result.data.data;
-  return { title: seo.title, description: seo.description ?? undefined, alternates: { canonical: `/blog/${slug}` } };
+  const article = result.data.data;
+  return pageMetadata({
+    title: article.seo.title,
+    description: article.seo.description || article.excerpt,
+    path: `/blog/${slug}`,
+    image: article.cover,
+    article: { publishedTime: article.published_at, author: article.author?.name },
+  });
 }
 
 export default function ArticlePage({ params }: Props) {
@@ -32,8 +42,20 @@ async function ArticleDetail({ params }: Pick<Props, "params">) {
   if (result.status === "not_found") notFound();
   if (result.status === "unavailable") return <Unavailable what="This article" />;
 
+  const article = result.data.data;
   const disclosure = settings.status === "ok" ? settings.data.affiliate_disclosure : null;
-  return <ArticleView article={result.data.data} related={result.data.related.articles} disclosure={disclosure} />;
+  const schemas = [
+    articleSchema(article, siteConfig.url),
+    breadcrumbSchema([{ label: "Journal", href: "/blog" }, { label: article.title }], siteConfig.url),
+  ];
+  if (article.products.length > 1) schemas.push(itemListSchema(article.products, siteConfig.url));
+
+  return (
+    <>
+      <JsonLd data={schemas} />
+      <ArticleView article={article} related={result.data.related.articles} disclosure={disclosure} />
+    </>
+  );
 }
 
 function ArticleSkeleton() {

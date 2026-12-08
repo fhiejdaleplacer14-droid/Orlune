@@ -4,12 +4,13 @@ import { Suspense } from "react";
 import { LEGAL_UPDATED, LegalPage } from "@/components/site/legal-page";
 import { siteConfig } from "@/config/site";
 import { getSettings } from "@/lib/api/public";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Affiliate Disclosure",
   description: "How ORLUNE earns money through affiliate links, including as an Amazon Associate.",
-  alternates: { canonical: "/affiliate-disclosure" },
-};
+  path: "/affiliate-disclosure",
+});
 
 async function AmazonLine() {
   const settings = await getSettings();

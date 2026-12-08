@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategory } from "@/lib/api/public";
 import { parsePage } from "@/lib/search-params";
+import { pageMetadata } from "@/lib/metadata";
 
 type Props = PageProps<"/categories/[slug]">;
 
@@ -16,8 +17,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const result = await getCategory(slug);
   if (result.status !== "ok") return { title: result.status === "not_found" ? "Category not found" : "Category" };
 
-  const { seo } = result.data;
-  return { title: seo.title, description: seo.description ?? undefined, alternates: { canonical: `/categories/${slug}` } };
+  const category = result.data;
+  return pageMetadata({
+    title: category.seo.title,
+    description:
+      category.seo.description || category.description || `The best-rated ${category.name.toLowerCase()} picked by ORLUNE.`,
+    path: `/categories/${slug}`,
+    image: category.image,
+  });
 }
 
 export default function CategoryPage({ params, searchParams }: Props) {

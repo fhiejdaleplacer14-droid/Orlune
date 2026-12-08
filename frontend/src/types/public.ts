@@ -140,3 +140,17 @@ export interface SiteSettings {
   amazon_associates_disclosure: string | null;
   social_links: Record<string, string>;
 }
+
+export interface SitemapEntry {
+  slug: string;
+  updated_at: string | null;
+}
+
+/** Every public page's slug and last change, from `GET /sitemap`. */
+export interface SitemapData {
+  products: SitemapEntry[];
+  articles: SitemapEntry[];
+  collections: SitemapEntry[];
+  categories: SitemapEntry[];
+  brands: SitemapEntry[];
+}

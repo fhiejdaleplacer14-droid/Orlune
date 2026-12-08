@@ -34,7 +34,10 @@ All endpoints are versioned under `/api/v1`. Breaking changes require a new vers
 - 404s are always `{"message": "Not found."}`. Model names and routes are never revealed.
 - All `/api/*` routes return JSON, never HTML. With `APP_DEBUG=false` (production), 500s return only `{"message": "Server Error"}`.
 
-**Status codes:** `200` OK · `201` Created · `204` No Content · `401` Unauthenticated · `403` Forbidden · `404` Not Found · `422` Validation failed · `429` Rate limited · `500` Server error · `503` Degraded.
+- Text in the address or query that isn't valid UTF-8 gets `400` `{"message": "Bad request."}` before any route runs (Phase 6).
+- Every API response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` (Phase 6).
+
+**Status codes:** `200` OK · `201` Created · `204` No Content · `400` Bad request · `401` Unauthenticated · `403` Forbidden · `404` Not Found · `422` Validation failed · `429` Rate limited · `500` Server error · `503` Degraded.
 
 **Dates** are ISO-8601 with offset (`2026-12-07T10:00:00+00:00`).
 
@@ -90,7 +93,7 @@ All public endpoints except `/health` are rate limited to **120 requests/minute 
 | `brand` | slug | |
 | `sort` | `newest` \| `popular` \| `top_rated` | Default `newest`. `popular` = most outbound clicks in the last 30 days ("editorial popularity"). `top_rated` = highest ORLUNE rating first, unrated last. |
 | `per_page` | 1–48 | Default 24 |
-| `page` | ≥ 1 | |
+| `page` | 1–1000 | |
 
 Product card: `name, slug, short_description, rating, category{name,slug}, brand{name,slug}, image, offer, published_at`.
 
@@ -124,6 +127,7 @@ Product card: `name, slug, short_description, rating, category{name,slug}, brand
 | `category` | slug |
 | `tag` | slug |
 | `per_page` | 1–48, default 12 |
+| `page` | 1–1000 |
 
 Article card: `title, slug, excerpt, type, cover, reading_time_minutes, author{name}, category, published_at`.
 
@@ -133,8 +137,16 @@ Article card: `title, slug, excerpt, type, cover, reading_time_minutes, author{n
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/collections` | Paginated (`per_page` 1–48, default 12), newest first, with `products_count` |
+| GET | `/collections` | Paginated (`per_page` 1–48, default 12, `page` 1–1000), newest first, with `products_count` |
 | GET | `/collections/{slug}` | Collection with `products[]` in curated order, plus `related.collections` (3) |
+
+### Sitemap
+
+`GET /sitemap` lists every public page's `slug` and `updated_at`, grouped as `products`, `articles`, `collections`, `categories` and `brands`. It uses the same visibility rules as the lists above, sorted by slug. The site builds `/sitemap.xml` from it (Phase 6).
+
+```json
+{ "data": { "products": [{ "slug": "linen-shirt", "updated_at": "2026-12-01T10:00:00+00:00" }], "articles": [], "collections": [], "categories": [], "brands": [] } }
+```
 
 ### Public writes
 

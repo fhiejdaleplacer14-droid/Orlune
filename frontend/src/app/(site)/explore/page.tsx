@@ -7,12 +7,13 @@ import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBrands, getCategories, queryString } from "@/lib/api/public";
 import { parseProductQuery } from "@/lib/search-params";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Shop the edit",
   description: "Every piece ORLUNE recommends, from clothing and shoes to bags and jewelry. Filter by category or brand, or search.",
-  alternates: { canonical: "/explore" },
-};
+  path: "/explore",
+});
 
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
   return (

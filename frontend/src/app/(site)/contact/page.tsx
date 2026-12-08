@@ -4,12 +4,13 @@ import { Suspense } from "react";
 import { ContactForm } from "@/components/contact/contact-form";
 import { PageContainer, PageHeader } from "@/components/site/page-header";
 import { getSettings } from "@/lib/api/public";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description: "Send ORLUNE a question, a product suggestion or a correction.",
-  alternates: { canonical: "/contact" },
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

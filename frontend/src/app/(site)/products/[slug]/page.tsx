@@ -8,25 +8,29 @@ import { BuyButtons, StickyBuyBar } from "@/components/product/buy-buttons";
 import { ProductGrid } from "@/components/product/product-card";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { Unavailable } from "@/components/site/unavailable";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
 import { PlainText } from "@/components/ui/prose";
 import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { siteConfig } from "@/config/site";
 import { getProduct, getSettings } from "@/lib/api/public";
+import { productSchema } from "@/lib/structured-data";
 import type { Product } from "@/types/public";
+import { pageMetadata } from "@/lib/metadata";
 
 export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const result = await getProduct(slug);
   if (result.status !== "ok") return { title: result.status === "not_found" ? "Product not found" : "Product" };
 
-  const { seo } = result.data.data;
-  return {
-    title: seo.title,
-    description: seo.description ?? undefined,
-    alternates: { canonical: `/products/${slug}` },
-  };
+  const product = result.data.data;
+  return pageMetadata({
+    title: product.seo.title,
+    description: product.seo.description || product.short_description,
+    path: `/products/${slug}`,
+    image: product.images[0] ?? product.image,
+  });
 }
 
 export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
@@ -54,6 +58,7 @@ async function ProductDetail({ params }: { params: PageProps<"/products/[slug]">
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 pt-8 pb-16 sm:px-8 lg:pb-0">
+      <JsonLd data={productSchema(product, siteConfig.url)} />
       <Breadcrumbs items={crumbs} />
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">

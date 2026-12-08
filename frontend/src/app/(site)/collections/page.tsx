@@ -8,12 +8,13 @@ import { pageHref, Pagination } from "@/components/ui/pagination";
 import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { getCollections } from "@/lib/api/public";
 import { parsePage } from "@/lib/search-params";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Collections",
   description: "Curated fashion edits: small sets of pieces ORLUNE chose to wear together.",
-  alternates: { canonical: "/collections" },
-};
+  path: "/collections",
+});
 
 export default function CollectionsPage({ searchParams }: PageProps<"/collections">) {
   return (

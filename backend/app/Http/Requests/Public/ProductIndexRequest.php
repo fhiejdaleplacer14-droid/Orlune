@@ -14,7 +14,7 @@ class ProductIndexRequest extends FormRequest
             'brand' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9-]+$/'],
             'sort' => ['nullable', 'in:newest,popular,top_rated'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:48'],
-            'page' => ['nullable', 'integer', 'min:1'],
+            'page' => ['nullable', 'integer', 'min:1', 'max:1000'],
         ];
     }
 }

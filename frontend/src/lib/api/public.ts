@@ -12,6 +12,7 @@ import type {
   Product,
   ProductCard,
   SiteSettings,
+  SitemapData,
 } from "@/types/public";
 import { request, type Loaded } from "./request";
 
@@ -177,5 +178,14 @@ export async function getCollection(slug: string): Promise<Loaded<RelatedCollect
   const result = await request<RelatedCollection>(slugPath("/collections", slug), { withRelated: true });
   if (result.status === "unavailable") cacheLife("seconds");
   else cacheLife("minutes");
+  return result;
+}
+
+export async function getSitemap(): Promise<Loaded<SitemapData>> {
+  "use cache";
+  cacheTag("products", "articles", "collections", "categories", "brands");
+  const result = await request<SitemapData>("/sitemap");
+  if (result.status === "unavailable") cacheLife("seconds");
+  else cacheLife("hours");
   return result;
 }

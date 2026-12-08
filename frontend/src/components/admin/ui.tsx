@@ -5,7 +5,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { AlertCircle, Inbox, LoaderCircle } from "lucide-react";
 
 const control =
-  "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-charcoal outline-none transition-colors duration-150 placeholder:text-muted/70 focus:border-olive focus:ring-2 focus:ring-olive/20 aria-invalid:border-red-700";
+  "w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-charcoal outline-none transition-colors duration-150 placeholder:text-muted focus:border-olive focus:ring-2 focus:ring-olive/20 aria-invalid:border-red-700";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (

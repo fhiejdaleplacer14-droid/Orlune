@@ -9,8 +9,8 @@ Tokens are defined once in `frontend/src/app/globals.css` (Tailwind v4 `@theme`)
 | `ivory` | `bg-ivory` | `#F7F5F0` | Primary background |
 | `beige` | `bg-beige` | `#EEEAE2` | Secondary background, sections |
 | `charcoal` | `text-charcoal` | `#252725` | Primary text |
-| `muted` | `text-muted` | `#777872` | Secondary text |
-| `olive` | `text-olive` | `#777E68` | Accent, links, focus |
+| `muted` | `text-muted` | `#686863` | Secondary text (darkened in Phase 6 to pass WCAG AA: 4.67:1 on beige) |
+| `olive` | `text-olive` | `#656B58` | Accent, links, focus (darkened in Phase 6 to pass WCAG AA: 4.61:1 on beige) |
 | `line` | `border-line` | `#E5E1D9` | Borders, dividers |
 | `white` | `bg-white` | `#FFFFFF` | Cards, inputs |
 

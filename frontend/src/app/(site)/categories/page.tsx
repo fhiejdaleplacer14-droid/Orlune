@@ -7,12 +7,13 @@ import { CloudinaryImage } from "@/components/ui/cloudinary-image";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { getCategories } from "@/lib/api/public";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Categories",
   description: "Shop ORLUNE's fashion picks by category: clothing, shoes, bags, jewelry and accessories.",
-  alternates: { canonical: "/categories" },
-};
+  path: "/categories",
+});
 
 export default function CategoriesPage() {
   return (

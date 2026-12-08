@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\Public\HomeController;
 use App\Http\Controllers\Api\V1\Public\PageViewController;
 use App\Http\Controllers\Api\V1\Public\ProductController;
 use App\Http\Controllers\Api\V1\Public\SettingsController;
+use App\Http\Controllers\Api\V1\Public\SitemapController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
@@ -34,6 +35,7 @@ Route::middleware('throttle:public-api')->group(function () {
     Route::get('brands/{slug}', [BrandController::class, 'show'])->name('brands.show');
 
     Route::get('settings', SettingsController::class)->name('settings');
+    Route::get('sitemap', SitemapController::class)->name('sitemap');
 
     Route::get('articles', [ArticleController::class, 'index'])->name('articles.index');
     Route::get('articles/{slug}', [ArticleController::class, 'show'])->name('articles.show');

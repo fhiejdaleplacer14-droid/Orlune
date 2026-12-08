@@ -3,13 +3,17 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CollectionGrid } from "@/components/collection/collection-card";
 import { ProductGrid } from "@/components/product/product-card";
+import { JsonLd } from "@/components/seo/json-ld";
 import { PageContainer } from "@/components/site/page-header";
 import { Unavailable } from "@/components/site/unavailable";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { CloudinaryImage } from "@/components/ui/cloudinary-image";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CardGridSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { siteConfig } from "@/config/site";
 import { getCollection } from "@/lib/api/public";
+import { itemListSchema } from "@/lib/structured-data";
+import { pageMetadata } from "@/lib/metadata";
 
 type Props = PageProps<"/collections/[slug]">;
 
@@ -18,8 +22,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const result = await getCollection(slug);
   if (result.status !== "ok") return { title: result.status === "not_found" ? "Collection not found" : "Collection" };
 
-  const { seo } = result.data.data;
-  return { title: seo.title, description: seo.description ?? undefined, alternates: { canonical: `/collections/${slug}` } };
+  const collection = result.data.data;
+  return pageMetadata({
+    title: collection.seo.title,
+    description:
+      collection.seo.description || collection.description || `${collection.name}: a curated fashion edit from ORLUNE.`,
+    path: `/collections/${slug}`,
+    image: collection.cover,
+  });
 }
 
 export default function CollectionPage({ params }: Props) {
@@ -42,6 +52,7 @@ async function CollectionDetail({ params }: Pick<Props, "params">) {
   const { data: collection, related } = result.data;
   return (
     <>
+      {collection.products.length > 0 && <JsonLd data={itemListSchema(collection.products, siteConfig.url)} />}
       <Breadcrumbs items={[{ label: "Collections", href: "/collections" }, { label: collection.name }]} />
 
       <header className="mt-6 grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-14">
@@ -60,7 +71,10 @@ async function CollectionDetail({ params }: Pick<Props, "params">) {
         </div>
       </header>
 
-      <section aria-label="Products in this collection" className="mt-16">
+      <section aria-labelledby="collection-products-heading" className="mt-16">
+        <h2 id="collection-products-heading" className="sr-only">
+          Pieces in this collection
+        </h2>
         {collection.products.length > 0 ? (
           <ProductGrid products={collection.products} context={{ source: "collection" }} />
         ) : (

@@ -51,7 +51,11 @@ export async function ProductListing({ query, path, context, linkParams, emptyMe
   }
 
   return (
-    <section aria-label="Products" className="mt-8">
+    <section aria-labelledby="products-heading" className="mt-8">
+      {/* Product cards use h3, so the list needs an h2 above them. */}
+      <h2 id="products-heading" className="sr-only">
+        Products
+      </h2>
       <p className="mb-6 text-sm text-muted" aria-live="polite">
         {meta.total === 1 ? "1 piece" : `${meta.total} pieces`}
         {meta.last_page > 1 && ` · page ${meta.current_page} of ${meta.last_page}`}

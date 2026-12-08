@@ -11,12 +11,13 @@ import { CardGridSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { getArticles, queryString, type ArticleQuery } from "@/lib/api/public";
 import { parseArticleQuery, toLinkParams } from "@/lib/search-params";
 import type { ArticleCard } from "@/types/public";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Blog",
+export const metadata: Metadata = pageMetadata({
+  title: "Journal",
   description: "Outfit ideas, styling guides and honest reviews of clothing, shoes, bags and jewelry from ORLUNE.",
-  alternates: { canonical: "/blog" },
-};
+  path: "/blog",
+});
 
 export default function BlogPage({ searchParams }: PageProps<"/blog">) {
   return (

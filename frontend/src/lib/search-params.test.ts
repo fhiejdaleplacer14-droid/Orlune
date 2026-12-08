@@ -22,6 +22,11 @@ describe("parseProductQuery", () => {
     });
   });
 
+  it("ignores page numbers past the API's limit of 1000", () => {
+    expect(parseProductQuery({ page: "1000" })).toMatchObject({ page: 1000 });
+    expect(parseProductQuery({ page: "1001" })).toMatchObject({ page: undefined });
+  });
+
   it("uses the first value when a parameter repeats, and treats page 1 as the default", () => {
     expect(parseProductQuery({ category: ["home", "tech"], page: "1" })).toMatchObject({ category: "home", page: undefined });
   });

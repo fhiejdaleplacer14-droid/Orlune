@@ -6,10 +6,13 @@ import { ArticleGrid } from "@/components/article/article-card";
 import { FeaturedArticle } from "@/components/article/featured-article";
 import { CollectionGrid } from "@/components/collection/collection-card";
 import { ProductGrid } from "@/components/product/product-card";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Unavailable } from "@/components/site/unavailable";
 import { CardGridSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { siteConfig } from "@/config/site";
 import { getCategories, getHome, getSettings } from "@/lib/api/public";
+import { organizationSchema, websiteSchema } from "@/lib/structured-data";
+import { pageMetadata } from "@/lib/metadata";
 
 const DEFAULT_DESCRIPTION =
   "ORLUNE is an independent fashion and styling journal: outfit ideas, styling guides and honest reviews of the clothing, shoes, bags and jewelry worth owning.";
@@ -18,11 +21,12 @@ const DEFAULT_DESCRIPTION =
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   const seo = settings.status === "ok" ? settings.data.default_seo : null;
-  return {
-    title: { absolute: seo?.title || `${siteConfig.name} · ${siteConfig.tagline}` },
+  return pageMetadata({
+    title: seo?.title || `${siteConfig.name} · ${siteConfig.tagline}`,
+    absoluteTitle: true,
     description: seo?.description || DEFAULT_DESCRIPTION,
-    alternates: { canonical: "/" },
-  };
+    path: "/",
+  });
 }
 
 /** Promises the About page already makes, repeated where first-time visitors decide whether to trust us. */
@@ -36,12 +40,21 @@ const TRUST_POINTS = [
 export default function HomePage() {
   return (
     <>
+      <Suspense fallback={null}>
+        <SiteSchema />
+      </Suspense>
       <Hero />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeSections />
       </Suspense>
     </>
   );
+}
+
+async function SiteSchema() {
+  const settings = await getSettings();
+  const socialLinks = settings.status === "ok" ? settings.data.social_links : {};
+  return <JsonLd data={[websiteSchema(siteConfig.url), organizationSchema(siteConfig.url, socialLinks)]} />;
 }
 
 function Hero() {

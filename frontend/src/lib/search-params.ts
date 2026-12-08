@@ -20,9 +20,12 @@ function slug(value: string | string[] | undefined): string | undefined {
   return candidate && SLUG.test(candidate) ? candidate : undefined;
 }
 
+/** The API pages up to 1000 (backend PaginationRequest). */
+const MAX_PAGE = 1000;
+
 function page(value: string | string[] | undefined): number | undefined {
   const number = Number(first(value));
-  return Number.isInteger(number) && number > 1 ? number : undefined;
+  return Number.isInteger(number) && number > 1 && number <= MAX_PAGE ? number : undefined;
 }
 
 /**

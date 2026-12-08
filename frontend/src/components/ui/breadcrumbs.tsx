@@ -1,5 +1,8 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { JsonLd } from "@/components/seo/json-ld";
+import { siteConfig } from "@/config/site";
+import { breadcrumbSchema } from "@/lib/structured-data";
 
 export interface Crumb {
   label: string;
@@ -10,6 +13,7 @@ export interface Crumb {
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb">
+      <JsonLd data={breadcrumbSchema(items, siteConfig.url)} />
       <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="flex items-center gap-1.5">
